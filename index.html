@@ -1,256 +1,3129 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>File Allocation Methods Simulator</title>
-<style>
-:root{--bg:#0b1220;--bg2:#111a2e;--card:#16213a;--line:#263555;--tx:#e6ecf8;--mu:#8c9ab8;--ac:#4cc9f0;--ac2:#f7b267;--ok:#5fd38d;--bad:#ff6b6b;--f:Consolas,"Lucida Console","Cascadia Mono","Courier New",monospace;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font:15px/1.6 var(--f);color:var(--tx);background:radial-gradient(1200px 600px at 80% -10%,#1b2f5a55,transparent),var(--bg)}
-h1,h2,h3{font-family:var(--f);font-weight:700;line-height:1.2;margin:0 0 .5em}
-h1{font-size:clamp(1.8rem,4.4vw,3rem)}h2{font-size:1.8rem}h3{font-size:1.15rem}
-p{margin:.4em 0}a{color:var(--ac)}
-nav{position:sticky;top:0;z-index:20;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 4vw;background:#0b1220e6;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav b{margin-right:auto;font-size:14px}
-nav a{color:var(--mu);text-decoration:none;padding:6px 10px;border-radius:8px;font-size:14px}nav a:hover{color:var(--tx);background:var(--card)}
-section{padding:56px 4vw;max-width:1250px;margin:auto}
-.card{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:18px}
-.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
-button,select,input{font-family:var(--f);font-size:inherit;color:var(--tx);background:#0e1730;border:1px solid var(--line);border-radius:9px;padding:9px 12px}
-button{cursor:pointer;transition:.15s}button:hover{border-color:var(--ac);transform:translateY(-1px)}
-.pri{background:var(--ac);color:#06101f;border:0;font-weight:700}.dng{color:var(--bad)}
-:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
-#hero{padding-top:80px}.lead{color:var(--mu);max-width:62ch;font-size:1.1rem}
-.m{cursor:pointer}.m:hover{border-color:var(--ac)}.tag{color:var(--ac2);font-size:13px}
-ul{padding-left:20px;margin:.4em 0}li{margin:3px 0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:14px 0}
-.stat{padding:10px;text-align:center}.stat b{display:block;font-size:1.5rem;color:var(--ac)}.stat span{color:var(--mu);font-size:12px}
-.bar{height:8px;background:#0e1730;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ok));width:0;transition:.4s}
-#gw{position:relative}#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;position:relative;z-index:1}
-#svg{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-.b{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:#0e1730;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:var(--mu);transition:.25s;text-align:center;line-height:1.15}
-.b .n{font-size:11px;font-weight:700}.b.u{color:#06101f;font-weight:600;border-color:#fff3}.b.ix{outline:2px dashed #fff;outline-offset:-4px}
-.b.pop{animation:pop .45s both}.b.fade{opacity:.1;transform:scale(.6)}.b.hi{box-shadow:0 0 0 3px var(--ac2);transform:scale(1.08)}
-@keyframes pop{from{transform:scale(.3);opacity:0}60%{transform:scale(1.15)}to{transform:scale(1);opacity:1}}
-.bn .n{display:none}.bn .b:not(.u) .n{display:none}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0}.row label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:3px}
-.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin:10px 0}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
-table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--ac2)}
-.tw{overflow-x:auto}
-#log{height:170px;overflow:auto;font-size:12.5px;line-height:1.5;color:var(--mu)}#log div{border-bottom:1px solid #ffffff0d;padding:2px 0}
-#toast{position:fixed;top:70px;right:16px;z-index:50;display:flex;flex-direction:column;gap:8px}
-.t{padding:10px 14px;border-radius:10px;background:var(--card);border-left:4px solid var(--ac);box-shadow:0 8px 24px #0008;animation:pop .3s}.t.e{border-color:var(--bad)}.t.s{border-color:var(--ok)}
-.hl{outline:3px solid var(--ac2)!important;outline-offset:4px;border-radius:14px;position:relative;z-index:5}
-#tut{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,94vw);z-index:60;display:none;border-color:var(--ac)}
-#tut .dots{display:flex;gap:5px;margin:8px 0}#tut .dots i{width:9px;height:9px;border-radius:9px;background:var(--line)}#tut .dots i.on{background:var(--ac);width:22px}
-.sc{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-#scout{min-height:60px;color:var(--mu)}
-footer{text-align:center;color:var(--mu);padding:30px}
-@media(max-width:640px){#grid{grid-template-columns:repeat(8,1fr);gap:3px}.b{font-size:8px;border-radius:5px}.g2{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File Allocation Methods Simulator — OS Concepts Lab</title>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — Dark (default) & Light (projector-friendly)
+       ============================================================ */
+    :root {
+      --bg: #0a0f1c;
+      --bg2: #10182b;
+      --card: #141f36;
+      --card2: #0d1527;
+      --line: #243352;
+      --line2: #364c78;
+      --tx: #e8eef9;
+      --mu: #91a2c0;
+      --ac: #38bdf8;
+      --ac-ink: #04121f;
+      --ac-soft: rgba(56, 189, 248, 0.14);
+      --ac2: #fbbf24;
+      --ac2-soft: rgba(251, 191, 36, 0.15);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.15);
+      --bad: #f87171;
+      --bad-soft: rgba(248, 113, 113, 0.15);
+      --vio: #a78bfa;
+      --vio-soft: rgba(167, 139, 250, 0.16);
+      --nav-bg: rgba(10, 15, 28, 0.88);
+      --cell-free: #0d1527;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: "Cascadia Mono", "JetBrains Mono", Consolas, "Liberation Mono", "Courier New", monospace;
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg2: #f8fafc;
+      --card: #ffffff;
+      --card2: #eef2f7;
+      --line: #cbd5e1;
+      --line2: #94a3b8;
+      --tx: #0f172a;
+      --mu: #475569;
+      --ac: #0284c7;
+      --ac-ink: #ffffff;
+      --ac-soft: rgba(2, 132, 199, 0.11);
+      --ac2: #b45309;
+      --ac2-soft: rgba(217, 119, 6, 0.12);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.12);
+      --bad: #dc2626;
+      --bad-soft: rgba(220, 38, 38, 0.11);
+      --vio: #7c3aed;
+      --vio-soft: rgba(124, 58, 237, 0.11);
+      --nav-bg: rgba(248, 250, 252, 0.92);
+      --cell-free: #e9eff7;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font: 14.5px/1.6 var(--sans);
+      color: var(--tx);
+      background:
+        radial-gradient(1100px 520px at 82% -8%, var(--ac-soft), transparent 70%),
+        radial-gradient(900px 440px at 10% 8%, var(--vio-soft), transparent 65%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4 {
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0 0 0.45em;
+      letter-spacing: -0.015em;
+    }
+    h1 { font-size: clamp(1.9rem, 4vw, 2.85rem); }
+    h2 { font-size: clamp(1.35rem, 2.6vw, 1.75rem); }
+    h3 { font-size: 1.05rem; }
+    h4 { font-size: 0.92rem; }
+    p { margin: 0.35em 0; }
+    a { color: var(--ac); }
+    code, .mono { font-family: var(--mono); }
+    .muted { color: var(--mu); }
+    .small { font-size: 12.5px; }
+    .tiny { font-size: 11.5px; }
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      flex-wrap: nowrap;
+      padding: 9px clamp(12px, 2.5vw, 32px);
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: auto;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--tx);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--ac), var(--vio));
+      color: #fff;
+      font: 700 11px/1 var(--mono);
+      flex-shrink: 0;
+    }
+    nav a.nl {
+      color: var(--mu);
+      text-decoration: none;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 12.8px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    nav a.nl:hover { color: var(--tx); background: var(--ac-soft); }
+    .nav-btns { display: flex; gap: 5px; align-items: center; flex-shrink: 0; margin-left: 4px; }
+
+    /* ============================================================
+       LAYOUT & CARDS
+       ============================================================ */
+    section {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: clamp(28px, 4vw, 48px) clamp(14px, 3vw, 36px);
+      scroll-margin-top: 64px;
+    }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .sec-head p { margin: 0; color: var(--mu); max-width: 68ch; }
+    .card {
+      background: linear-gradient(165deg, var(--card), var(--bg2));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: clamp(14px, 1.8vw, 20px);
+      min-width: 0;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .card:hover { border-color: var(--line2); }
+    .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+    /* ============================================================
+       CONTROLS & BUTTONS
+       ============================================================ */
+    button, select, input {
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--tx);
+      background: var(--card2);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 11px;
+    }
+    input[type="number"], .mono-in { font-family: var(--mono); }
+    input[type="range"] { padding: 0; background: transparent; border: 0; accent-color: var(--ac); }
+    input[type="checkbox"] { width: 15px; height: 15px; padding: 0; accent-color: var(--ac); vertical-align: middle; }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+    button:hover:not(:disabled) { border-color: var(--ac); transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    .pri { background: var(--ac); color: var(--ac-ink); border-color: transparent; }
+    .pri:hover:not(:disabled) { filter: brightness(1.08); border-color: transparent; }
+    .amb { background: var(--ac2-soft); color: var(--ac2); border-color: var(--ac2); }
+    .okb { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+    .dng { color: var(--bad); border-color: rgba(248, 113, 113, 0.35); }
+    .dng:hover:not(:disabled) { background: var(--bad-soft); border-color: var(--bad); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
+    .icon-btn { padding: 7px 10px; font-size: 14px; line-height: 1; }
+    :focus-visible { outline: 2px solid var(--ac2); outline-offset: 2px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--card2);
+      color: var(--mu);
+    }
+    .badge.ac { color: var(--ac); border-color: var(--ac); background: var(--ac-soft); }
+    .badge.ok { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+    .badge.bad { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
+    .badge.amb { color: var(--ac2); border-color: var(--ac2); background: var(--ac2-soft); }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin: 8px 0; }
+    .row > label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--mu); flex: 1 1 115px; min-width: 0; }
+    .row > label input, .row > label select { width: 100%; }
+    .row > button { flex: 1 1 auto; }
+    .row.tight { gap: 6px; margin: 6px 0; }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
+    #hero { padding-top: clamp(32px, 5vw, 58px); }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .lead { color: var(--mu); max-width: 70ch; font-size: 15.5px; }
+    .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .m-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .m-card:hover { transform: translateY(-4px); border-color: var(--ac); box-shadow: var(--shadow); }
+    .m-card svg { width: 100%; height: 54px; display: block; margin-top: 2px; }
+    .m-card .tag { color: var(--ac2); font-size: 12.5px; font-weight: 600; margin-top: auto; }
+    .req-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .req-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card2);
+      font-size: 12.5px;
+    }
+    .req-item span.ck { color: var(--ok); font-weight: 700; flex-shrink: 0; }
+
+    /* ============================================================
+       SIMULATOR TOOLBAR & METRICS
+       ============================================================ */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+    }
+    .tb-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .tb-group label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mu); }
+    .tb-group select { padding: 6px 8px; font-size: 12.5px; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .met {
+      background: var(--card2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+      min-width: 0;
+    }
+    .met b { display: block; font: 700 1.2rem/1.2 var(--mono); color: var(--ac); }
+    .met.warn b { color: var(--ac2); }
+    .met.bad b { color: var(--bad); }
+    .met.ok b { color: var(--ok); }
+    .met.vio b { color: var(--vio); }
+    .met span { display: block; font-size: 11px; color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .stack-bar {
+      height: 10px;
+      background: var(--card2);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 12px;
+    }
+    .stack-bar i { display: block; height: 100%; transition: width 0.35s ease; }
+    .sb-data { background: linear-gradient(90deg, var(--ac), var(--ok)); }
+    .sb-idx { background: var(--vio); }
+    .sb-corrupt { background: var(--bad); }
+
+    /* ============================================================
+       MAIN SIMULATOR GRID
+       ============================================================ */
+    .sim-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .sim-bot {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 16px;
+      align-items: stretch;
+    }
+    .sim-side { display: flex; flex-direction: column; gap: 16px; }
+
+    #gw { position: relative; user-select: none; }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+    }
+    #grid.c16 { grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; }
+    #svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .b {
+      position: relative;
+      aspect-ratio: 1.15 / 1;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--cell-free);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--mu);
+      cursor: pointer;
+      transition: transform 0.16s, box-shadow 0.16s, opacity 0.2s, border-color 0.16s;
+      line-height: 1.1;
+      padding: 2px;
+      text-align: center;
+    }
+    #grid.c16 .b { aspect-ratio: 1; font-size: 7.5px; border-radius: 5px; padding: 1px; }
+    #grid.c16 .b .bn-lbl { font-size: 8.5px; }
+    #grid.c16 .b .nm-lbl { display: none; }
+    .b:hover { border-color: var(--ac); transform: translateY(-1px); z-index: 3; }
+    .b .bn-lbl { font-size: 10.5px; font-weight: 700; }
+    .b .nm-lbl { max-width: 96%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 8.6px; font-weight: 600; }
+    .b .pt-lbl { font-size: 8.5px; opacity: 0.92; }
+    .b.u { border-color: rgba(255, 255, 255, 0.28); }
+    .b.ix { outline: 2px dashed #fff; outline-offset: -3px; }
+    [data-theme="light"] .b.ix { outline-color: rgba(15, 23, 42, 0.85); }
+    .b.hi { box-shadow: 0 0 0 2.5px var(--ac2), 0 0 14px var(--ac2-soft); z-index: 4; }
+    .b.insp { box-shadow: 0 0 0 2.5px var(--ac), 0 0 12px var(--ac-soft); z-index: 5; }
+    .b.rd { box-shadow: 0 0 0 3.5px #fff, 0 0 18px var(--ac); transform: scale(1.09); z-index: 6; }
+    [data-theme="light"] .b.rd { box-shadow: 0 0 0 3.5px #0f172a, 0 0 14px var(--ac); }
+    .b.scan { box-shadow: 0 0 0 2.5px var(--ac2); background: var(--ac2-soft) !important; color: var(--ac2) !important; transform: scale(1.05); z-index: 4; }
+    .b.cand { box-shadow: 0 0 0 2.5px var(--ok); background: var(--ok-soft) !important; color: var(--ok) !important; }
+    .b.rej { box-shadow: 0 0 0 2px var(--bad); background: var(--bad-soft) !important; color: var(--bad) !important; }
+    .b.hole-hl { border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.08); }
+    .b.ghost { opacity: 0.72; outline: 2px dashed var(--ac2); outline-offset: -2px; }
+    .b.orph { opacity: 0.5; filter: saturate(0.35); outline: 2px dashed var(--bad); outline-offset: -2px; }
+    .b.corrupt-src { outline: 2.5px solid var(--bad); outline-offset: -2px; }
+    .b.pop { animation: pop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+    .b.fade { opacity: 0.12; transform: scale(0.65); }
+    .hide-n .bn-lbl { display: none; }
+    .hide-p .pt-lbl { display: none; }
+
+    @keyframes pop {
+      from { transform: scale(0.45); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .leg {
+      display: flex;
+      gap: 10px 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 12px;
+      color: var(--mu);
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    .leg i.sw {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      vertical-align: -2px;
+      margin-right: 4px;
+      border: 1px solid var(--line);
+    }
+    .leg label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: var(--tx); }
+
+    .inspector {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card2);
+      font-size: 12.5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .holes-wrap {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--mu);
+    }
+    .hole-pill {
+      font-family: var(--mono);
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--card2);
+      color: var(--ok);
+      font-size: 11px;
+    }
+
+    /* Step playback box */
+    .step-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--ac2);
+      background: var(--ac2-soft);
+    }
+    .step-box.idle { border-color: var(--line); background: var(--card2); }
+    .step-box.err { border-color: var(--bad); background: var(--bad-soft); }
+    .step-box.done { border-color: var(--ok); background: var(--ok-soft); }
+    .step-prog {
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(128, 128, 128, 0.25);
+      overflow: hidden;
+      margin: 7px 0;
+    }
+    .step-prog i { display: block; height: 100%; background: var(--ac2); transition: width 0.2s; }
+
+    /* Pseudocode & Tabs */
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 10px; }
+    .tab {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--mu);
+    }
+    .tab.on { background: var(--ac-soft); color: var(--ac); border-color: var(--ac); }
+    pre.pseudo {
+      margin: 0;
+      font: 12px/1.6 var(--mono);
+      background: var(--card2);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 0;
+      overflow-x: auto;
+    }
+    pre.pseudo span.ln {
+      display: block;
+      padding: 1px 12px;
+      color: var(--mu);
+      border-left: 3px solid transparent;
+      white-space: pre;
+    }
+    pre.pseudo span.ln.on {
+      background: var(--ac2-soft);
+      color: var(--tx);
+      border-left-color: var(--ac2);
+      font-weight: 700;
+    }
+
+    /* Tables */
+    .tw { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--ac2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+    tr.sel-row { background: var(--ac-soft); }
+    .file-ops {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .op-msg {
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: var(--card2);
+      border-left: 3px solid var(--ac);
+      font-size: 12.5px;
+      color: var(--tx);
+      min-height: 36px;
+    }
+    .op-msg.bad { border-left-color: var(--bad); background: var(--bad-soft); }
+    .op-msg.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+
+    /* Log */
+    #logc { display: flex; flex-direction: column; }
+    #log {
+      flex: 1 1 220px;
+      max-height: 360px;
+      overflow-y: auto;
+      font: 12px/1.55 var(--mono);
+      background: var(--card2);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .le { border-bottom: 1px solid rgba(148, 163, 184, 0.14); padding: 3px 0; }
+    .le .ts { color: var(--mu); margin-right: 6px; }
+    .le.ok { color: var(--ok); }
+    .le.err { color: var(--bad); }
+    .le.warn { color: var(--ac2); }
+    .le.info { color: var(--tx); }
+
+    /* ============================================================
+       3-WAY SIDE-BY-SIDE LAB
+       ============================================================ */
+    .lab-disks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 3px;
+      margin: 10px 0;
+    }
+    .mb {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: var(--cell-free);
+      border: 1px solid var(--line);
+      font: 700 8px/1 var(--mono);
+      display: grid;
+      place-items: center;
+      color: var(--mu);
+    }
+    .mb.ix { outline: 1.5px dashed #fff; outline-offset: -2px; }
+    [data-theme="light"] .mb.ix { outline-color: #0f172a; }
+    .lab-q {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 10px 0;
+    }
+    .q-chip {
+      font: 11.5px var(--mono);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--card2);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .q-chip.done { border-color: var(--ok); color: var(--ok); }
+    .q-chip.cur { border-color: var(--ac2); background: var(--ac2-soft); color: var(--ac2); font-weight: 700; }
+    .chart-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .bar-row { display: grid; grid-template-columns: 78px 1fr 56px; gap: 8px; align-items: center; font-size: 12px; margin: 5px 0; }
+    .bar-track { height: 12px; background: var(--card2); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+
+    /* ============================================================
+       INODE DIAGRAM & REAL WORLD
+       ============================================================ */
+    .inode-svg { width: 100%; max-width: 780px; height: auto; display: block; margin: 10px auto 0; }
+    .sc-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+
+    /* ============================================================
+       QUIZ
+       ============================================================ */
+    .q-card {
+      padding: 14px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--card2);
+      margin-bottom: 12px;
+    }
+    .q-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; }
+    .q-opt { text-align: left; white-space: normal; font-weight: 500; padding: 9px 12px; }
+    .q-opt.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .q-opt.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+
+    /* ============================================================
+       TOAST & TOUR
+       ============================================================ */
+    #toast { position: fixed; top: 68px; right: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; max-width: min(360px, 90vw); }
+    .t {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--ac);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      animation: pop 0.25s;
+    }
+    .t.e { border-left-color: var(--bad); }
+    .t.s { border-left-color: var(--ok); }
+    .t.w { border-left-color: var(--ac2); }
+
+    .hl-tour { outline: 3px solid var(--ac2) !important; outline-offset: 4px; border-radius: 14px; position: relative; z-index: 25; }
+    #tut {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: min(540px, 94vw);
+      z-index: 70;
+      display: none;
+      border-color: var(--ac);
+      box-shadow: var(--shadow);
+    }
+    #tut .dots { display: flex; gap: 5px; margin: 8px 0; }
+    #tut .dots i { width: 8px; height: 8px; border-radius: 99px; background: var(--line); transition: 0.2s; }
+    #tut .dots i.on { width: 22px; background: var(--ac); }
+
+    footer {
+      text-align: center;
+      color: var(--mu);
+      font-size: 12.5px;
+      padding: 28px 16px 40px;
+      border-top: 1px solid var(--line);
+      margin-top: 24px;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 1080px) {
+      .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sim-top { grid-template-columns: minmax(0, 1fr); }
+      .sim-bot { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .g3 { grid-template-columns: minmax(0, 1fr); }
+      .lab-disks { grid-template-columns: minmax(0, 1fr); }
+      .chart-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .g2 { grid-template-columns: minmax(0, 1fr); }
+      #grid.c16 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+      #grid.c16 .b .nm-lbl { display: none; }
+      nav a.nl { display: none; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    @media print {
+      nav, #toast, #tut, .hero-cta, button { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { break-inside: avoid; box-shadow: none; border-color: #cbd5e1; }
+    }
+  </style>
 </head>
+
 <body>
-<nav><b>File Allocation Methods Simulator</b><a href="#hero">Overview</a><a href="#sim">Simulation</a><a href="#compare">Comparison</a><a href="#real">Real-World Applications</a><a href="#about">About</a><button onclick="tour(0)">Tutorial</button></nav>
+  <!-- ======================== NAVBAR ======================== -->
+  <nav>
+    <a class="brand" href="#hero">
+      <span class="brand-dot">FA</span>
+      <span>File Allocation Simulator</span>
+    </a>
+    <a class="nl" href="#hero">Overview</a>
+    <a class="nl" href="#sim">Simulator</a>
+    <a class="nl" href="#lab">3-Way Lab</a>
+    <a class="nl" href="#compare">Compare</a>
+    <a class="nl" href="#real">Real World</a>
+    <a class="nl" href="#quiz">Quiz</a>
+    <div class="nav-btns">
+      <button class="btn-sm" onclick="tour(0)" title="Launch interactive guided tour">Guided Tour</button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Switch Dark / Light theme" aria-label="Toggle theme">☀️</button>
+    </div>
+  </nav>
 
-<section id="hero">
-<h1>File Allocation Methods Simulator</h1>
-<h3 style="color:var(--ac2);font-weight:400">How does a computer decide where your file goes?</h3>
-<p class="lead">An interactive simulator for the three classic file allocation methods from <i>Operating System Concepts</i> (Silberschatz, Galvin, Gagne). Create and delete files on a 64-block disk and watch the allocator work.</p>
-<p><button class="pri" onclick="go('sim')">Start Simulation</button> <button onclick="tour(0)">Take the guided tour</button></p>
-<div class="g3" style="margin-top:28px">
-<div class="card m" onclick="pick('contiguous')"><h3>Contiguous</h3><p>One unbroken run of blocks. Fast to read, prone to external fragmentation.</p><span class="tag">Try it →</span></div>
-<div class="card m" onclick="pick('linked')"><h3>Linked</h3><p>Blocks can be anywhere; each stores a pointer to the next one.</p><span class="tag">Try it →</span></div>
-<div class="card m" onclick="pick('indexed')"><h3>Indexed</h3><p>A dedicated index block lists every data block of the file.</p><span class="tag">Try it →</span></div></div>
-<div class="card" style="margin-top:16px"><h3>Learning objectives</h3><ul><li>Explain what a disk block is and how files map onto blocks.</li><li>Run each allocation algorithm and read its result.</li><li>Observe external fragmentation, pointer chains and index tables.</li><li>Compare the methods and connect them to FAT, ext4, NTFS and APFS.</li></ul></div>
-</section>
+  <!-- ======================== HERO ======================== -->
+  <section id="hero">
+    <div class="hero-badges">
+      <span class="badge ac">OSPP [26ECSC203] · ESA Part B Simulation</span>
+      <span class="badge ok">Unique Topic: File Allocation + Live Comparison</span>
+      <span class="badge">Single-File HTML / CSS / JS · Offline Ready</span>
+    </div>
+    <h1>File Allocation Methods Simulator</h1>
+    <p class="lead">
+      An interactive Operating Systems lab demonstrating how <b>Contiguous</b> (First-Fit, Best-Fit, Worst-Fit),
+      <b>Linked</b>, and <b>Indexed</b> allocation map files onto disk blocks — complete with true step-by-step
+      algorithm tracing, file growth, pointer corruption, compaction, internal/external fragmentation metrics, and a
+      side-by-side 3-disk benchmark lab.
+    </p>
+    <div class="hero-cta">
+      <button class="pri" onclick="go('sim')">Start Simulation</button>
+      <button class="amb" onclick="go('lab')">Open 3-Way Comparison Lab</button>
+      <button onclick="tour(0)">Take Guided Tour</button>
+    </div>
 
-<section id="sim">
-<h2>Disk Simulation</h2>
-<div class="g2" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
-<div class="card" id="diskcard">
-<div class="stats" id="stats"></div>
-<div class="bar" id="ubar"><i></i></div>
-<div id="gw" style="margin-top:14px"><div id="grid"></div><svg id="svg"></svg></div>
-<div class="leg" id="legend"><span><i style="background:#0e1730"></i>Free</span><span><i style="background:#4cc9f0"></i>Data block</span><span><i style="background:#4cc9f0;outline:2px dashed #fff;outline-offset:-3px"></i>Index block</span><span>Arrows show the selected file: numbers give the order (linked: hop order, indexed: index entry)</span>
-<label><input type="checkbox" id="tn" checked style="padding:0"> block numbers</label><label><input type="checkbox" id="tp" checked style="padding:0"> pointers</label></div>
-</div>
-<div style="display:grid;gap:16px;align-content:start">
-<div class="card" id="ctl"><h3>File controls</h3>
-<div class="row"><label id="methodw">Method<select id="method"><option value="contiguous">Contiguous</option><option value="linked">Linked</option><option value="indexed">Indexed</option></select></label></div>
-<div class="row" id="form"><label>Filename<input id="fn" placeholder="report.txt" maxlength="14"></label><label>Size (blocks)<input id="fs" type="number" min="1" max="64" value="4" style="width:90px"></label><button class="pri" onclick="create()">Create File</button></div>
-<div class="row"><button onclick="rnd()">Random file</button><button onclick="frag()">Fragmentation demo</button><button class="dng" onclick="reset()">Reset disk</button></div></div>
-<div class="card" id="exp"></div>
-</div></div>
-<div class="g2" style="margin-top:16px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
-<div class="card" id="dir"><h3>File directory</h3><div class="tw"><table><thead><tr><th>Name</th><th>Method</th><th>Size</th><th>Blocks</th><th>Start / Index</th><th></th></tr></thead><tbody id="dirb"></tbody></table></div><p id="det" style="color:var(--mu)"></p></div>
-<div class="card" id="logc"><h3>Event log</h3><div id="log"></div></div></div>
-</section>
+    <div class="g3" style="margin-top:24px">
+      <div class="card m-card" onclick="pick('contiguous')">
+        <h3>1. Contiguous Allocation</h3>
+        <p class="small muted">One unbroken run of blocks described by <code>(start, length)</code>. Supports <b>First-Fit</b>, <b>Best-Fit</b>, and <b>Worst-Fit</b> search policies.</p>
+        <svg viewBox="0 0 260 54" aria-hidden="true">
+          <rect x="4" y="14" width="32" height="26" rx="5" fill="var(--card2)" stroke="var(--line)"/>
+          <rect x="40" y="14" width="32" height="26" rx="5" fill="var(--ac)"/>
+          <rect x="76" y="14" width="32" height="26" rx="5" fill="var(--ac)"/>
+          <rect x="112" y="14" width="32" height="26" rx="5" fill="var(--ac)"/>
+          <rect x="148" y="14" width="32" height="26" rx="5" fill="var(--ac)"/>
+          <rect x="184" y="14" width="32" height="26" rx="5" fill="var(--card2)" stroke="var(--line)"/>
+          <rect x="220" y="14" width="32" height="26" rx="5" fill="var(--card2)" stroke="var(--line)"/>
+          <text x="56" y="31" font-size="10" font-weight="700" text-anchor="middle" fill="#04121f">1</text>
+          <text x="92" y="31" font-size="10" font-weight="700" text-anchor="middle" fill="#04121f">2</text>
+          <text x="128" y="31" font-size="10" font-weight="700" text-anchor="middle" fill="#04121f">3</text>
+          <text x="164" y="31" font-size="10" font-weight="700" text-anchor="middle" fill="#04121f">4</text>
+          <text x="110" y="51" font-size="9.5" text-anchor="middle" fill="var(--mu)">Direct access: start + i · O(1)</text>
+        </svg>
+        <span class="tag">Launch Contiguous →</span>
+      </div>
 
-<section id="compare"><h2>Comparison Dashboard</h2>
-<div class="card tw"><table>
-<tr><th></th><th>Contiguous</th><th>Linked</th><th>Indexed</th></tr>
-<tr><td>Storage arrangement</td><td>One consecutive run</td><td>Scattered blocks chained by pointers</td><td>Scattered data blocks + one index block</td></tr>
-<tr><td>Sequential access</td><td>Excellent</td><td>Good, but each block read reveals the next</td><td>Good</td></tr>
-<tr><td>Direct access</td><td>Excellent: start + i</td><td>Poor: follow i pointers</td><td>Good: one index lookup</td></tr>
-<tr><td>External fragmentation</td><td>Yes</td><td>No</td><td>No</td></tr>
-<tr><td>Pointer overhead</td><td>None</td><td>One pointer per block</td><td>One index block per file</td></tr>
-<tr><td>File growth</td><td>Hard: needs free space after the file or a move</td><td>Easy</td><td>Easy until the index is full</td></tr>
-<tr><td>Advantages</td><td>Simple, fast</td><td>No fragmentation, flexible</td><td>Fast direct access, no fragmentation</td></tr>
-<tr><td>Disadvantages</td><td>Fragmentation, hard to grow</td><td>Slow random access, one lost pointer breaks the chain</td><td>Index overhead, wasteful for tiny files</td></tr></table></div>
-<div class="card" style="margin-top:16px"><h3>Store the same file with all three methods</h3>
-<div class="row"><label>Size (blocks)<input id="cs" type="number" min="1" max="64" value="6" style="width:90px"></label><button class="pri" onclick="cmp()">Compare on current disk</button></div><div class="tw" id="cout" style="color:var(--mu)">Uses the current disk state without changing it.</div></div></section>
+      <div class="card m-card" onclick="pick('linked')">
+        <h3>2. Linked Allocation</h3>
+        <p class="small muted">Scattered free blocks chained together by next-block pointers ending in <code>NULL</code>. No external fragmentation, easy growth.</p>
+        <svg viewBox="0 0 260 54" aria-hidden="true">
+          <defs><marker id="ma1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--ac2)"/></marker></defs>
+          <rect x="8" y="14" width="38" height="26" rx="5" fill="var(--ok)"/>
+          <rect x="86" y="14" width="38" height="26" rx="5" fill="var(--ok)"/>
+          <rect x="164" y="14" width="38" height="26" rx="5" fill="var(--ok)"/>
+          <rect x="220" y="18" width="34" height="18" rx="4" fill="var(--card2)" stroke="var(--line)"/>
+          <path d="M46 27 Q66 6 84 25" fill="none" stroke="var(--ac2)" stroke-width="2" marker-end="url(#ma1)"/>
+          <path d="M124 27 Q144 48 162 29" fill="none" stroke="var(--ac2)" stroke-width="2" marker-end="url(#ma1)"/>
+          <path d="M202 27 L218 27" fill="none" stroke="var(--ac2)" stroke-width="2" marker-end="url(#ma1)"/>
+          <text x="27" y="31" font-size="10" font-weight="700" text-anchor="middle" fill="#04121f">B2</text>
+          <text x="105" y="31" font-size="10" font-weight="700" text-anchor="middle" fill="#04121f">B7</text>
+          <text x="183" y="31" font-size="10" font-weight="700" text-anchor="middle" fill="#04121f">B14</text>
+          <text x="237" y="30" font-size="8.5" text-anchor="middle" fill="var(--mu)">NULL</text>
+          <text x="130" y="52" font-size="9.5" text-anchor="middle" fill="var(--mu)">Random access: follow i pointers · O(n)</text>
+        </svg>
+        <span class="tag">Launch Linked →</span>
+      </div>
 
-<section id="real"><h2>File Allocation in the Real World</h2>
-<div class="g2">
-<div class="card"><h3>A. How files are physically stored</h3>
-<ul><li><b>Create a document:</b> the OS adds a directory entry and metadata (name, size, timestamps, permissions), then asks the file system for free blocks to hold the data.</li>
-<li><b>Download an image / save a video:</b> data arrives in pieces; the file system reserves space as it grows. Large files often end up in several regions.</li>
-<li><b>Install an application:</b> many files are created in many directories, each with its own metadata.</li>
-<li><b>Delete a file:</b> normally the directory entry is removed and its blocks are marked free. Data may remain until reused.</li></ul>
-<p>The <i>logical size</i> is what you see (e.g. 10 KB); the <i>physical</i> usage is whole blocks (e.g. three 4 KB blocks), plus metadata. A directory maps names to metadata, and metadata maps to data blocks.</p></div>
-<div class="card"><h3>B. Real file systems</h3>
-<ul><li><b>FAT32:</b> a File Allocation Table where each entry points to the next cluster: a linked chain stored in a table.</li>
-<li><b>NTFS:</b> a Master File Table; small files can live inside the record, larger ones use runs (extents) of clusters.</li>
-<li><b>ext4:</b> inodes hold metadata and map data using extents (older ext2/3 used block pointers).</li>
-<li><b>APFS:</b> copy-on-write with B-tree metadata and extents; designed mainly for SSDs.</li></ul>
-<p><b>Important:</b> modern file systems do not use just one textbook method. They combine extents, indexes, trees, bitmaps and journaling. The textbook models are building blocks for understanding them.</p></div>
-<div class="card"><h3>C. Textbook vs real systems</h3>
-<p><b>Contiguous →</b> extents. A single (start, length) record describes a long run, which suits sequential reads and keeps metadata small. Real systems use several extents, not strict contiguity.</p>
-<p><b>Linked →</b> FAT. Following next-pointers means reading entries in order, so random access is slow; FAT keeps the pointers in a table (often cached) instead of inside data blocks.</p>
-<p><b>Indexed →</b> inodes. An inode points to data (directly, via indirect blocks, or via an extent tree). This is conceptually indexed allocation, though real inodes are more elaborate than one flat index block.</p></div>
-<div class="card"><h3>E. HDD vs SSD</h3>
-<p><b>HDD:</b> a head moves over spinning platters. Seeks and rotation cost milliseconds, so scattered blocks are slow and contiguity matters.</p>
-<p><b>SSD:</b> flash memory with no moving parts; scattered reads are much cheaper. Still, the OS sees logical block addresses and needs a file system. The SSD's controller (the flash translation layer) decides physical flash placement, wear levelling and garbage collection, which the OS does not control directly. TRIM tells the drive which blocks are free.</p></div></div>
-<div class="card" style="margin-top:16px"><h3>D. Try real-life scenarios</h3>
-<p style="color:var(--mu)">Each button runs on the disk above using the selected method.</p>
-<div class="sc"><button onclick="sc('photo')">Save a photo</button><button onclick="sc('video')">Download a large video</button><button onclick="sc('del')">Delete a document</button><button onclick="sc('frag')">Disk fragmentation</button><button onclick="sc('open')">Open a file</button></div><div id="scout">Pick a scenario.</div></div>
-<div class="card" style="margin-top:16px"><h3>F. Real-world takeaway</h3>
-<p>When you <b>save</b> a file, the OS finds free space and records where it is. When you <b>open</b> it, it looks up the name, reads the metadata, and follows the pointers, index or extents to the data. When you <b>modify</b> it, the OS may grow it into new blocks or rewrite it elsewhere. When you <b>delete</b> it, the space is marked free so it can be reused. Our simulator shows these ideas in their simplest form; real file systems use richer structures to do the same job faster and more safely.</p></div></section>
+      <div class="card m-card" onclick="pick('indexed')">
+        <h3>3. Indexed Allocation</h3>
+        <p class="small muted">One dedicated index block stores pointers to every data block. Combines zero external fragmentation with fast direct access.</p>
+        <svg viewBox="0 0 260 54" aria-hidden="true">
+          <defs><marker id="ma2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--ac2)"/></marker></defs>
+          <rect x="12" y="12" width="44" height="30" rx="5" fill="var(--vio)" stroke="#fff" stroke-dasharray="3 2" stroke-width="1.5"/>
+          <rect x="106" y="4" width="38" height="16" rx="4" fill="var(--ac)"/>
+          <rect x="164" y="19" width="38" height="16" rx="4" fill="var(--ac)"/>
+          <rect x="106" y="34" width="38" height="16" rx="4" fill="var(--ac)"/>
+          <path d="M56 20 L104 12" fill="none" stroke="var(--ac2)" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#ma2)"/>
+          <path d="M56 27 L162 27" fill="none" stroke="var(--ac2)" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#ma2)"/>
+          <path d="M56 34 L104 42" fill="none" stroke="var(--ac2)" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#ma2)"/>
+          <text x="34" y="31" font-size="9.5" font-weight="700" text-anchor="middle" fill="#fff">IDX</text>
+          <text x="125" y="15" font-size="8.5" font-weight="700" text-anchor="middle" fill="#04121f">B5</text>
+          <text x="183" y="30" font-size="8.5" font-weight="700" text-anchor="middle" fill="#04121f">B11</text>
+          <text x="125" y="45" font-size="8.5" font-weight="700" text-anchor="middle" fill="#04121f">B19</text>
+          <text x="230" y="31" font-size="9.5" text-anchor="middle" fill="var(--mu)">2 reads</text>
+        </svg>
+        <span class="tag">Launch Indexed →</span>
+      </div>
+    </div>
 
-<section id="about"><h2>About</h2><p class="lead">A college project for Operating Systems and Programming Principles. Reference: Silberschatz, Galvin and Gagne, <i>Operating System Concepts</i>. Built with plain HTML, CSS and JavaScript. No backend.</p></section>
-<footer>File Allocation Methods Simulator</footer>
+    <div class="req-strip">
+      <div class="req-item"><span class="ck">✓</span><div><b>Concept Intro</b><br><span class="muted">Overview, diagrams &amp; real-world OS links</span></div></div>
+      <div class="req-item"><span class="ck">✓</span><div><b>Custom Inputs</b><br><span class="muted">Disk size, block KB, name, size, fit policy</span></div></div>
+      <div class="req-item"><span class="ck">✓</span><div><b>Real Algorithms</b><br><span class="muted">First/Best/Worst-Fit, Linked, Indexed, Compact</span></div></div>
+      <div class="req-item"><span class="ck">✓</span><div><b>Step-by-Step Trace</b><br><span class="muted">Play/Pause, Prev/Next &amp; live pseudocode</span></div></div>
+      <div class="req-item"><span class="ck">✓</span><div><b>Try Different Inputs</b><br><span class="muted">5 viva presets, 3-way lab, Undo &amp; JSON I/O</span></div></div>
+    </div>
+  </section>
 
-<div id="toast"></div>
-<div id="tut" class="card"><h3 id="tt"></h3><p id="tx"></p><div class="dots" id="td"></div><div class="row"><button onclick="tstep(-1)">Previous</button><button class="pri" id="tnx" onclick="tstep(1)">Next</button><button onclick="tend()">Skip tutorial</button></div></div>
+  <!-- ======================== SIMULATOR ======================== -->
+  <section id="sim">
+    <div class="sec-head">
+      <div>
+        <h2>Interactive Disk Simulator</h2>
+        <p>Watch actual allocation scans, pointer chains, index tables, growth, corruption, reads, and compaction on a live block grid.</p>
+      </div>
+      <span class="badge mono" id="diskSummary">64 blocks × 4 KB = 256 KB</span>
+    </div>
 
-<script>
-const N=64;let disk=Array(N).fill(null),files=[],fid=0,sel=null,newIds=new Set();
-const $=i=>document.getElementById(i),hue=id=>(id*47+190)%360,col=id=>`hsl(${hue(id)} 70% 62%)`;
-const go=id=>$(id).scrollIntoView({behavior:'smooth'});
-function toast(m,t=''){const d=document.createElement('div');d.className='t '+t;d.textContent=m;$('toast').append(d);setTimeout(()=>d.remove(),3200)}
-function log(m){const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString()+'  '+m;$('log').prepend(d)}
-function pick(m){$('method').value=m;expl();go('sim')}
-const freeList=()=>disk.map((v,i)=>v?-1:i).filter(i=>i>=0);
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-// Core allocator: returns {blocks, index} or {err}
-function allocate(m,size){
- const free=freeList();
- if(m==='contiguous'){
-  if(free.length<size)return{err:`Not enough free blocks (need ${size}, have ${free.length}).`};
-  let run=0;for(let i=0;i<N;i++){run=disk[i]?0:run+1;if(run===size)return{blocks:Array.from({length:size},(_,k)=>i-size+1+k)}}
-  return{err:`External fragmentation: ${free.length} blocks are free but no run of ${size} consecutive blocks exists (largest run: ${maxRun()}).`}}
- const need=m==='indexed'?size+1:size;
- if(free.length<need)return{err:`Not enough free blocks (need ${need}${m==='indexed'?' including 1 index block':''}, have ${free.length}).`};
- const pk=shuffle(free).slice(0,need);
- return m==='indexed'?{index:pk[0],blocks:pk.slice(1)}:{blocks:pk}}
-function maxRun(){let r=0,b=0;for(const v of disk){b=v?0:b+1;r=Math.max(r,b)}return r}
-function create(name,size,m,quiet){
- name=(name??$('fn').value).trim();size=Number(size??$('fs').value);m=m||$('method').value;
- if(!name)return toast('Enter a filename.','e');
- if(!/^[\w.\- ]+$/.test(name))return toast('Use letters, digits, dot, dash or underscore only.','e');
- if(files.some(f=>f.name===name))return toast(`"${name}" already exists.`,'e');
- if(!Number.isInteger(size)||size<1||size>N)return toast(`Size must be a whole number from 1 to ${N}.`,'e');
- const r=allocate(m,size);
- if(r.err){log(`FAIL create ${name}: ${r.err}`);return toast(r.err,'e')}
- const f={id:++fid,name,method:m,size,blocks:r.blocks,index:r.index};
- const all=m==='indexed'?[f.index,...f.blocks]:f.blocks;
- if(all.some(b=>disk[b])){return toast('Internal error: block already allocated.','e')} // duplicate guard
- all.forEach(b=>disk[b]={f:f.id,r:b===f.index?'i':'d'});
- files.push(f);newIds=new Set(all);
- log(m==='contiguous'?`Contiguous: ${name} -> blocks ${f.blocks[0]}..${f.blocks.at(-1)} (start=${f.blocks[0]}, length=${size})`:
-  m==='linked'?`Linked: ${name} -> chain ${f.blocks.join(' -> ')} -> NULL`:
-  `Indexed: ${name} -> index block ${f.index}, data blocks [${f.blocks.join(', ')}]`);
- if(!quiet)toast(`Created ${name}`,'s');
- sel=f.id;render();return f}
-function del(id,quiet){
- const f=files.find(x=>x.id===id);if(!f)return;
- const all=f.index!=null?[f.index,...f.blocks]:f.blocks;
- all.forEach(b=>$('b'+b)?.classList.add('fade'));
- const fin=()=>{all.forEach(b=>{if(disk[b]&&disk[b].f===id)disk[b]=null});files=files.filter(x=>x.id!==id);if(sel===id)sel=null;newIds=new Set();
-  log(`Deleted ${f.name}: released ${all.length} block(s) [${all.join(', ')}]`);if(!quiet)toast(`Deleted ${f.name}`);render()};
- quiet?fin():(svgClear(),setTimeout(fin,380))}
-function reset(){disk=Array(N).fill(null);files=[];sel=null;newIds=new Set();$('log').innerHTML='';log('Disk reset.');render();toast('Disk reset')}
-let rc=0;function rnd(){const n=['photo','notes','song','clip','data','mail','draft','img'][Math.random()*8|0]+(++rc)+['.jpg','.txt','.mp3','.doc'][Math.random()*4|0];create(n,1+(Math.random()*8|0))}
-function frag(){reset();const m='contiguous';$('method').value=m;const fs=[];for(let i=0;i<8;i++)fs.push(create('f'+i,4,m,1));
- fs.forEach((f,i)=>{if(i%2)del(f.id,1)});log('Fragmentation demo: 16 free blocks exist, but only runs of 4. Try creating a 6-block contiguous file.');
- $('fs').value=6;expl();toast('Now try a 6-block contiguous file: it will fail. Switch to Linked: it works.')}
-function render(){
- const used=disk.filter(Boolean).length;
- $('stats').innerHTML=[['Total',N],['Used',used],['Free',N-used],['Files',files.length],['Util.',Math.round(used/N*100)+'%']].map(([a,b])=>`<div class="stat card"><b>${b}</b><span>${a}</span></div>`).join('');
- $('ubar').firstElementChild.style.width=used/N*100+'%';
- const g=$('grid');g.className=$('tn').checked?'':'bn';
- g.innerHTML=disk.map((v,i)=>{const f=v&&files.find(x=>x.id===v.f);
-  const nm=f?f.name.slice(0,7):'';const ptr=f&&f.method==='linked'&&$('tp').checked?(()=>{const k=f.blocks.indexOf(i);const nx=f.blocks[k+1];return nx==null?'NULL':'→'+nx})():'';
-  return `<div id="b${i}" class="b ${f?'u':''} ${v&&v.r==='i'?'ix':''} ${newIds.has(i)?'pop':''} ${f&&sel===f.id?'hi':''}" style="${f?`background:${col(f.id)};`:''}${newIds.has(i)?`animation-delay:${[...newIds].indexOf(i)*60}ms`:''}" title="Block ${i}${f?' · '+f.name+(v.r==='i'?' (index)':''):' · free'}" onclick="${f?`hl(${f.id})`:''}"><span class="n">${i}</span>${nm}<span>${v&&v.r==='i'?'IDX':ptr}</span></div>`}).join('');
- $('dirb').innerHTML=files.length?files.map(f=>`<tr style="${sel===f.id?'background:#ffffff10':''}"><td><span style="color:${col(f.id)}">■</span> <a href="#" onclick="hl(${f.id});return false">${f.name}</a></td><td>${f.method}</td><td>${f.size}</td><td>${f.method==='indexed'?'idx '+f.index+' | ':''}${f.blocks.join(', ')}</td><td>${f.index!=null?'idx '+f.index:f.blocks[0]}${f.method==='contiguous'?' (len '+f.size+')':''}</td><td><button class="dng" onclick="del(${f.id})">Delete</button></td></tr>`).join(''):'<tr><td colspan=6 style="color:var(--mu)">Disk is empty. Create a file to begin.</td></tr>';
- const f=files.find(x=>x.id===sel);
- $('det').innerHTML=f?(f.method==='linked'?`<b>${f.name}</b> chain: ${f.blocks.join(' → ')} → NULL`:f.method==='indexed'?`<b>${f.name}</b> index table (block ${f.index}): `+f.blocks.map((b,i)=>`[${i}]→${b}`).join(' '):`<b>${f.name}</b>: start ${f.blocks[0]}, length ${f.size}`):'Click a file or a block to see its arrows, chain, index table or extent.';
- requestAnimationFrame(arrows);expl()}
-function hl(id){sel=id;newIds=new Set();render()}
-function svgClear(){$('svg').innerHTML=''}
-function arrows(){
- const s=$('svg'),gw=$('gw').getBoundingClientRect();s.setAttribute('viewBox',`0 0 ${gw.width} ${gw.height}`);
- const c=i=>{const r=$('b'+i).getBoundingClientRect();return[r.left-gw.left+r.width/2,r.top-gw.top+r.height/2]};
- let h='<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffd166" stroke="#0b1220" stroke-width="1.5"/></marker></defs>';
- const f=files.find(x=>x.id===sel);
- if($('tp').checked&&f&&f.method!=='contiguous'){
-  const curve=(i,j,dash)=>{const[a,b]=c(i),[x,y]=c(j),dx=x-a,dy=y-b,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,
-   p=[a+ux*15,b+uy*15],q=[x-ux*17,y-uy*17],m=[(a+x)/2-uy*L*.16,(b+y)/2+ux*L*.16],d=`M${p[0]} ${p[1]} Q${m[0]} ${m[1]} ${q[0]} ${q[1]}`;
-   return`<path d="${d}" fill="none" stroke="#0b1220" stroke-width="6" stroke-linecap="round" opacity=".8"/><path d="${d}" fill="none" stroke="#ffd166" stroke-width="2.6" ${dash?'stroke-dasharray="6 4"':''} stroke-linecap="round" marker-end="url(#ar)"/>`};
-  const badge=(i,t,dx)=>{const[a,b]=c(i);return`<circle cx="${a+dx}" cy="${b-14}" r="8" fill="#ffd166" stroke="#0b1220" stroke-width="1.5"/><text x="${a+dx}" y="${b-10.5}" font-size="10" font-weight="700" text-anchor="middle" fill="#0b1220">${t}</text>`};
-  if(f.method==='linked'){for(let k=0;k<f.blocks.length-1;k++)h+=curve(f.blocks[k],f.blocks[k+1]);f.blocks.forEach((b,k)=>h+=badge(b,k+1,-12))}
-  else{f.blocks.forEach(d=>h+=curve(f.index,d,1));f.blocks.forEach((b,k)=>h+=badge(b,k,-12));const[a,b]=c(f.index);h+=`<circle cx="${a}" cy="${b}" r="19" fill="none" stroke="#ffd166" stroke-width="3"/>`}
- }
- s.innerHTML=h}
-const EX={contiguous:{t:'Contiguous allocation',d:[['How it works','The file occupies consecutive blocks, described by (start, length).'],['Creation','First-fit search for a run of N free consecutive blocks. If none exists, creation fails even when enough blocks are free in total.'],['Deletion','The run is marked free, leaving a hole.'],['Pros / cons','+ Fastest sequential and direct access. − External fragmentation; hard to grow.'],['Access','Block i is at start + i.'],['Overhead','Almost none: two numbers per file.']]},
-linked:{t:'Linked allocation',d:[['How it works','Each block holds data plus a pointer to the next block. The last pointer is NULL.'],['Creation','Takes any N free blocks, in any positions, and chains them.'],['Deletion','Every block in the chain is released.'],['Pros / cons','+ No external fragmentation, easy growth. − Slow direct access; a broken pointer loses the rest of the file.'],['Access','Block i needs i pointer hops from the start.'],['Overhead','One pointer per block.']]},
-indexed:{t:'Indexed allocation',d:[['How it works','A per-file index block lists the addresses of all its data blocks.'],['Creation','Allocates 1 index block + N data blocks, then fills the index table.'],['Deletion','Both the index block and data blocks are released.'],['Pros / cons','+ Direct access, no external fragmentation. − Index block overhead, even for tiny files.'],['Access','Read the index block, then jump to entry i.'],['Overhead','One whole block per file for the index.']]}};
-function expl(){const e=EX[$('method').value];$('exp').innerHTML=`<h3>${e.t}</h3>`+e.d.map(([a,b])=>`<p><b>${a}:</b> ${b}</p>`).join('')}
-function cmp(){const s=Number($('cs').value);if(!Number.isInteger(s)||s<1||s>N)return toast('Size must be 1 to '+N,'e');
- $('cout').innerHTML='<table><tr><th>Method</th><th>Result</th><th>Blocks used</th><th>Placement</th></tr>'+['contiguous','linked','indexed'].map(m=>{const r=allocate(m,s);
- return r.err?`<tr><td>${m}</td><td style="color:var(--bad)">Fails</td><td>-</td><td>${r.err}</td></tr>`:`<tr><td>${m}</td><td style="color:var(--ok)">Fits</td><td>${r.blocks.length+(r.index!=null?1:0)}</td><td>${r.index!=null?'index '+r.index+' → ':''}${m==='contiguous'?r.blocks[0]+'..'+r.blocks.at(-1):r.blocks.join(', ')}</td></tr>`}).join('')+'</table>'}
-function sc(k){const m=$('method').value,o=$('scout');go('sim');
- if(k==='photo'){const f=create('photo'+(++rc)+'.jpg',3,m);o.textContent=f?`Photo saved (${m}): a directory entry was added and the OS reserved blocks ${f.index!=null?'(index '+f.index+') ':''}${f.blocks.join(', ')}.`:'Could not save: see notification.'}
- if(k==='video'){const f=create('video'+(++rc)+'.mp4',12,m);o.textContent=f?`Large video: ${f.blocks.length} data blocks; spans ${new Set(f.blocks.map(b=>b>>3)).size} rows of the disk. Big files often occupy several regions.`:'Not enough room (or no long enough run). Delete files or try Linked/Indexed.'}
- if(k==='del'){const f=files.at(-1);if(!f){o.textContent='Create a file first.';return}del(f.id);o.textContent=`Deleted ${f.name}: its blocks become free and can be reused immediately. (Real systems usually only mark the space free.)`}
- if(k==='frag'){frag();o.textContent='Disk holds free gaps of 4 blocks only. Contiguous cannot place a 6-block file here, but linked or indexed can.'}
- if(k==='open'){const f=files.find(x=>x.id===sel)||files.at(-1);if(!f){o.textContent='Create a file first.';return}hl(f.id);
-  const seq=f.index!=null?[f.index,...f.blocks]:f.blocks;seq.forEach((b,i)=>setTimeout(()=>{$('b'+b)?.classList.add('hi');setTimeout(()=>$('b'+b)?.classList.remove('hi'),500)},i*300));
-  o.textContent=`Opening ${f.name}: `+(f.method==='contiguous'?`directory gives start ${f.blocks[0]}, then read ${f.size} blocks in order.`:f.method==='linked'?'directory gives the first block; each block reveals the next.':`directory gives index block ${f.index}; the index lists every data block.`)}}
-// Tutorial
-const TS=[[null,'Welcome','This tour explains the simulator for anyone new to file allocation.'],
-['#diskcard','What disk blocks are','A disk is split into equal blocks, like numbered lockers. Files are stored in these blocks.'],
-['#legend','Reading the grid','Dark = free. Coloured = a file. Dashed outline = index block. Arrows = pointers. Click a block to see its file.'],
-['#methodw','Choose a method','Contiguous, linked or indexed. Each stores files differently.'],
-['#form','Create a file','Type a name and size (in blocks), then click Create File. Watch the blocks light up.'],
-['#dir','Delete a file','Use the Delete button in the directory. Its blocks return to free.'],
-['#logc','Interpret results','The event log and directory show exactly which blocks were used and why a request may fail.'],
-['#compare','Compare methods','The comparison table and the "same file" tool show how the three methods differ.']];
-let ti=0,hlEl=null;
-function tour(i){ti=i;$('tut').style.display='block';tshow()}
-function tshow(){const[s,t,x]=TS[ti];hlEl&&hlEl.classList.remove('hl');hlEl=s?document.querySelector(s):null;
- if(hlEl){hlEl.classList.add('hl');hlEl.scrollIntoView({behavior:'smooth',block:'center'})}else scrollTo({top:0,behavior:'smooth'});
- $('tt').textContent=`${t} (${ti+1}/${TS.length})`;$('tx').textContent=x;$('td').innerHTML=TS.map((_,i)=>`<i class="${i===ti?'on':''}"></i>`).join('');$('tnx').textContent=ti===TS.length-1?'Finish':'Next'}
-function tstep(d){ti+=d;if(ti<0)ti=0;if(ti>=TS.length)return tend();tshow()}
-function tend(){$('tut').style.display='none';hlEl&&hlEl.classList.remove('hl');try{localStorage.setItem('fa-tour','1')}catch(e){}}
-$('method').onchange=expl;$('tn').onchange=$('tp').onchange=render;addEventListener('resize',arrows);
-$('fn').addEventListener('keydown',e=>{if(e.key==='Enter')create()});
-log('Simulator ready: 64 blocks, all free.');render();
-let seen=0;try{seen=localStorage.getItem('fa-tour')}catch(e){}if(!seen)setTimeout(()=>tour(0),700);
-</script>
+    <!-- Top Config & Preset Toolbar -->
+    <div class="card toolbar">
+      <div class="tb-group">
+        <label>Disk Size
+          <select id="diskSizeSel" onchange="changeDiskConfig()">
+            <option value="32">32 blocks</option>
+            <option value="64" selected>64 blocks</option>
+            <option value="128">128 blocks</option>
+          </select>
+        </label>
+        <label>Block Size
+          <select id="blkSizeSel" onchange="changeBlockSize()">
+            <option value="1">1 KB</option>
+            <option value="2">2 KB</option>
+            <option value="4" selected>4 KB</option>
+            <option value="8">8 KB</option>
+          </select>
+        </label>
+        <label>Preset
+          <select id="presetSel">
+            <option value="">Choose viva preset…</option>
+            <option value="mixed">Mixed Workload</option>
+            <option value="frag">External Fragmentation Trap</option>
+            <option value="fit">First vs Best vs Worst-Fit</option>
+            <option value="tiny">Tiny Files (Index Overhead)</option>
+            <option value="growth">Growth &amp; Random Read Test</option>
+          </select>
+        </label>
+        <button class="btn-sm amb" onclick="applyPreset()">Load</button>
+      </div>
+      <div class="tb-group">
+        <button class="btn-sm" id="undoBtn" onclick="undo()" disabled title="Undo last operation (Ctrl+Z)">↶ Undo</button>
+        <button class="btn-sm" onclick="exportState()" title="Export disk state as JSON">Export JSON</button>
+        <button class="btn-sm" onclick="$('impFile').click()" title="Import saved disk state JSON">Import JSON</button>
+        <input id="impFile" type="file" accept="application/json" hidden onchange="importState(event)">
+        <button class="btn-sm dng" onclick="resetDisk()">Reset Disk</button>
+      </div>
+    </div>
+
+    <!-- Metrics Strip -->
+    <div class="metrics" id="metrics"></div>
+    <div class="stack-bar" title="Disk composition: Cyan/Green = Data blocks · Violet = Index overhead · Red = Orphaned/leaked blocks">
+      <i class="sb-data" id="sbData" style="width:0%"></i>
+      <i class="sb-idx" id="sbIdx" style="width:0%"></i>
+      <i class="sb-corrupt" id="sbCorrupt" style="width:0%"></i>
+    </div>
+
+    <!-- Main Two-Column Stage -->
+    <div class="sim-top">
+      <!-- LEFT: Disk Grid -->
+      <div class="card" id="diskcard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <h3 style="margin:0">Disk Block Map</h3>
+          <span class="tiny muted" id="gridHint">Click any block to inspect metadata &amp; select its file</span>
+        </div>
+
+        <div id="gw">
+          <div id="grid"></div>
+          <svg id="svg"></svg>
+        </div>
+
+        <div class="holes-wrap" id="holesWrap"></div>
+
+        <div class="inspector" id="inspector">
+          <span class="muted">Click any block on the grid to inspect its physical address, owner, pointer, and fragmentation.</span>
+        </div>
+
+        <div class="leg" id="legend">
+          <span><i class="sw" style="background:var(--cell-free)"></i>Free</span>
+          <span><i class="sw" style="background:var(--ac)"></i>Data</span>
+          <span><i class="sw" style="background:var(--vio);outline:1.5px dashed #fff;outline-offset:-2px"></i>Index (IDX)</span>
+          <span><i class="sw" style="background:var(--ac2-soft);border-color:var(--ac2)"></i>Scanning</span>
+          <span><i class="sw" style="background:var(--bad-soft);border-color:var(--bad)"></i>Broken / Orphan</span>
+          <label><input type="checkbox" id="tn" checked> Block #</label>
+          <label><input type="checkbox" id="tp" checked> Pointers &amp; Arrows</label>
+          <label><input type="checkbox" id="th"> Highlight Free Holes</label>
+        </div>
+      </div>
+
+      <!-- RIGHT: Controls & Pseudocode -->
+      <div class="sim-side">
+        <div class="card" id="ctl">
+          <h3>File Controls</h3>
+          <div class="row">
+            <label id="methodw">Allocation Method
+              <select id="method" onchange="onMethodChange()">
+                <option value="contiguous">Contiguous</option>
+                <option value="linked">Linked</option>
+                <option value="indexed">Indexed</option>
+              </select>
+            </label>
+            <label id="policyWrap">Fit Policy
+              <select id="fitPolicy" onchange="refreshAlgoPanel()">
+                <option value="first">First-Fit</option>
+                <option value="best">Best-Fit</option>
+                <option value="worst">Worst-Fit</option>
+              </select>
+            </label>
+            <label id="placeWrap" style="display:none">Placement Mode
+              <select id="placeMode">
+                <option value="random">Scattered (random free)</option>
+                <option value="first">First available (deterministic)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row" id="form">
+            <label style="flex:1.4 1 130px">Filename
+              <input id="fn" placeholder="report.txt" maxlength="16">
+            </label>
+            <label style="flex:0.9 1 82px">Size
+              <input id="fs" type="number" min="1" max="512" value="4" oninput="updateSizePreview()">
+            </label>
+            <label style="flex:0.8 1 82px">Unit
+              <select id="sizeUnit" onchange="updateSizePreview()">
+                <option value="blocks" selected>Blocks</option>
+                <option value="kb">KB</option>
+              </select>
+            </label>
+          </div>
+          <div class="tiny muted" id="sizePrev" style="margin:-2px 0 8px">Logical: 16 KB · Physical: 4 blocks (16 KB) · Internal frag: 0 KB</div>
+
+          <div class="row">
+            <button class="pri" onclick="createFromForm()">Create File</button>
+            <button class="amb" onclick="stepStart()">Step-by-Step</button>
+          </div>
+
+          <!-- Step-by-Step Playback Panel -->
+          <div class="step-box idle" id="stepBox">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+              <strong class="small" id="stepTitle">Step-by-Step Engine (Idle)</strong>
+              <span class="tiny mono muted" id="stepCount">0 / 0</span>
+            </div>
+            <div class="step-prog"><i id="stepBar" style="width:0%"></i></div>
+            <p class="small" id="steptext" style="margin:4px 0">Press <b>Step-by-Step</b> to trace block scanning, pointer linking, or index filling without committing until done.</p>
+            <div class="row tight" id="stepControls" style="display:none">
+              <button class="btn-sm" id="stPrev" onclick="stepMove(-1)">◀ Prev</button>
+              <button class="btn-sm pri" id="stPlay" onclick="togglePlay()">▶ Play</button>
+              <button class="btn-sm" id="stNext" onclick="stepMove(1)">Next ▶</button>
+              <button class="btn-sm okb" id="stCommit" onclick="stepCommitNow()">Commit</button>
+              <button class="btn-sm dng" onclick="stepCancel()">Cancel</button>
+              <label style="flex:0 1 88px;font-size:10.5px;margin-left:auto">Speed
+                <input type="range" id="stepSpeed" min="150" max="1400" step="50" value="650">
+              </label>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <button class="btn-sm" onclick="rndFile()">+ Random File</button>
+            <button class="btn-sm" onclick="fragDemo()">Fragmentation Demo</button>
+            <button class="btn-sm okb" onclick="compactDisk()" title="Slide allocated blocks together to eliminate external fragmentation">Compact / Defrag</button>
+          </div>
+        </div>
+
+        <!-- Algorithm & Pseudocode Trace Card -->
+        <div class="card" id="algoCard">
+          <div class="tabs">
+            <button class="tab on" id="tabPseudo" onclick="setAlgoTab('pseudo')">Live Pseudocode</button>
+            <button class="tab" id="tabGuide" onclick="setAlgoTab('guide')">Method Guide</button>
+          </div>
+          <div id="pseudoView"></div>
+          <div id="guideView" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Directory & Log -->
+    <div class="sim-bot">
+      <div class="card" id="dir">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <h3 style="margin:0">File Directory</h3>
+          <span class="tiny muted" id="dirCount">0 files</span>
+        </div>
+        <div class="tw">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Method</th>
+                <th>Size (L→P)</th>
+                <th>Blocks</th>
+                <th>Start / Index</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="dirb"></tbody>
+          </table>
+        </div>
+
+        <div class="file-ops">
+          <p class="small muted" id="det" style="margin:0">Select a file or click a disk block to inspect its layout and run Read, Grow, or Corrupt Pointer operations.</p>
+          <div class="row tight">
+            <label style="flex:0.8 1 90px">Read block #
+              <input id="rk" type="number" min="1" value="1">
+            </label>
+            <button onclick="readBlock()">Read Block</button>
+            <label style="flex:0.8 1 90px">Grow by (+blocks)
+              <input id="gk" type="number" min="1" max="32" value="2">
+            </label>
+            <button class="okb" onclick="growSelected()">Grow / Append</button>
+          </div>
+          <div class="row tight" id="linkOpsRow" style="display:none">
+            <label style="flex:0.8 1 95px">Break link after #
+              <input id="ck" type="number" min="1" value="1">
+            </label>
+            <button class="dng" onclick="corruptSelected()">Simulate Bad Pointer</button>
+            <button class="okb" onclick="repairSelected()">Repair Chain (fsck)</button>
+          </div>
+          <div class="op-msg" id="rout">Operation output, exact disk-read count, and seek distance appear here.</div>
+        </div>
+      </div>
+
+      <div class="card" id="logc">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <h3 style="margin:0">Event Log</h3>
+          <div style="display:flex;gap:6px;align-items:center">
+            <select id="logFilter" onchange="renderLog()" style="padding:4px 8px;font-size:12px">
+              <option value="all">All</option>
+              <option value="ok">Success</option>
+              <option value="err">Errors</option>
+              <option value="warn">Trace / Warn</option>
+            </select>
+            <button class="btn-sm" onclick="copyLog()">Copy</button>
+            <button class="btn-sm dng" onclick="clearLog()">Clear</button>
+          </div>
+        </div>
+        <div id="log"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== 3-WAY SIDE-BY-SIDE LAB ======================== -->
+  <section id="lab">
+    <div class="sec-head">
+      <div>
+        <h2>3-Way Side-by-Side Comparison Lab</h2>
+        <p>Execute the <b>exact same sequence of operations</b> simultaneously on Contiguous, Linked, and Indexed 64-block disks to compare failures, overhead, fragmentation, random reads, and simulated HDD seek distance.</p>
+      </div>
+      <span class="badge amb">Standout Live Benchmark</span>
+    </div>
+
+    <div class="card">
+      <div class="row" style="align-items:center">
+        <label style="flex:1.4 1 180px">Benchmark Workload
+          <select id="labPreset" onchange="loadLabPreset()">
+            <option value="frag">External Fragmentation Trap</option>
+            <option value="mixed">Balanced Mixed Workload</option>
+            <option value="tiny">Tiny Files (Index Overhead Test)</option>
+            <option value="growth">Growth &amp; Deletes Stress Test</option>
+          </select>
+        </label>
+        <label style="flex:0.9 1 130px">Contiguous Fit Policy
+          <select id="labFit" onchange="resetLabRun()">
+            <option value="first">First-Fit</option>
+            <option value="best">Best-Fit</option>
+            <option value="worst">Worst-Fit</option>
+          </select>
+        </label>
+        <button class="pri" onclick="runLabAll()">Run All Steps</button>
+        <button class="amb" onclick="stepLabOnce()">Step 1 Op</button>
+        <button onclick="mirrorMainToLab()">Copy Main Disk Files</button>
+        <button class="dng" onclick="resetLabRun()">Reset Lab</button>
+      </div>
+
+      <!-- Custom op adder -->
+      <div class="row tight" style="padding-top:6px;border-top:1px solid var(--line)">
+        <label style="flex:0.8 1 100px">Add custom op
+          <select id="labOpType">
+            <option value="create">Create</option>
+            <option value="grow">Grow (+blocks)</option>
+            <option value="del">Delete</option>
+          </select>
+        </label>
+        <label style="flex:1 1 110px">File name
+          <input id="labOpName" placeholder="app.bin" maxlength="12">
+        </label>
+        <label style="flex:0.6 1 70px">Size
+          <input id="labOpSize" type="number" min="1" max="32" value="4">
+        </label>
+        <button class="btn-sm" onclick="addLabOp()">+ Add to Queue</button>
+      </div>
+
+      <div class="lab-q" id="labQueue"></div>
+
+      <div class="lab-disks">
+        <div class="card" style="padding:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h4 style="margin:0">Contiguous (<span id="labFitLbl">First-Fit</span>)</h4>
+            <span class="badge" id="labBadge-contiguous">0 ok · 0 fail</span>
+          </div>
+          <div class="mini-grid" id="mini-contiguous"></div>
+          <div class="tiny muted" id="labNote-contiguous">Ready.</div>
+        </div>
+        <div class="card" style="padding:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h4 style="margin:0">Linked (deterministic)</h4>
+            <span class="badge" id="labBadge-linked">0 ok · 0 fail</span>
+          </div>
+          <div class="mini-grid" id="mini-linked"></div>
+          <div class="tiny muted" id="labNote-linked">Ready.</div>
+        </div>
+        <div class="card" style="padding:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h4 style="margin:0">Indexed (1 IDX / file)</h4>
+            <span class="badge" id="labBadge-indexed">0 ok · 0 fail</span>
+          </div>
+          <div class="mini-grid" id="mini-indexed"></div>
+          <div class="tiny muted" id="labNote-indexed">Ready.</div>
+        </div>
+      </div>
+
+      <div class="tw" style="margin-top:14px" id="labTableWrap"></div>
+      <div class="chart-grid" id="labCharts"></div>
+    </div>
+  </section>
+
+  <!-- ======================== COMPARISON ======================== -->
+  <section id="compare">
+    <div class="sec-head">
+      <div>
+        <h2>Comparison Dashboard</h2>
+        <p>Textbook complexity summary alongside a non-destructive probe against your current simulator disk.</p>
+      </div>
+    </div>
+    <div class="card tw">
+      <table>
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>Contiguous</th>
+            <th>Linked</th>
+            <th>Indexed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Storage layout</b></td><td>One consecutive run of blocks</td><td>Scattered blocks linked via pointers</td><td>Scattered data blocks + 1 index block</td></tr>
+          <tr><td><b>Sequential access</b></td><td>Excellent — minimal head movement</td><td>Good, but each read reveals the next block</td><td>Good — index gives ordered list</td></tr>
+          <tr><td><b>Direct / random access</b></td><td><code>O(1)</code> — 1 read at <code>start + i</code></td><td><code>O(n)</code> — follow <code>i</code> pointer hops</td><td><code>O(1)</code> — 2 reads (index + data block)</td></tr>
+          <tr><td><b>External fragmentation</b></td><td>Yes — gaps form on delete</td><td>No</td><td>No</td></tr>
+          <tr><td><b>Internal fragmentation</b></td><td>Last block only</td><td>Last block only</td><td>Last block + unused index slots</td></tr>
+          <tr><td><b>Metadata overhead</b></td><td>Lowest — <code>(start, length)</code></td><td>1 pointer per allocated block</td><td>1 whole index block per file</td></tr>
+          <tr><td><b>File growth</b></td><td>Hard — needs free neighbor or relocation</td><td>Easy — attach any free block</td><td>Easy until index block fills up</td></tr>
+          <tr><td><b>Reliability</b></td><td>High (no pointer chain inside data)</td><td>Fragile — 1 broken link loses the tail</td><td>Medium — damaged index loses file map</td></tr>
+          <tr><td><b>Real-world analog</b></td><td>Extents (NTFS, ext4, APFS)</td><td>FAT32 table</td><td>Unix/ext2/3 inodes</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>Test the same file size on your current disk (no changes made)</h3>
+      <div class="row">
+        <label style="flex:0 1 130px">File size (blocks)
+          <input id="cs" type="number" min="1" max="128" value="6">
+        </label>
+        <button class="pri" onclick="cmpCurrentDisk()">Compare All Policies</button>
+      </div>
+      <div class="tw" id="cout"><span class="muted small">Inspects your current simulator disk across First-Fit, Best-Fit, Worst-Fit, Linked, and Indexed without modifying any block.</span></div>
+    </div>
+  </section>
+
+  <!-- ======================== REAL WORLD ======================== -->
+  <section id="real">
+    <div class="sec-head">
+      <div>
+        <h2>File Allocation in the Real World</h2>
+        <p>Connecting the three classic textbook models to modern file systems, inodes, extents, and HDD vs SSD hardware.</p>
+      </div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <h3>A. How files are physically stored</h3>
+        <ul class="small">
+          <li><b>Create a document:</b> the OS inserts a directory entry and metadata (name, size, timestamps, permissions), then requests free blocks from the allocator.</li>
+          <li><b>Download an image or video:</b> data arrives in chunks; the file system allocates blocks as it grows, often spanning multiple regions on disk.</li>
+          <li><b>Install an application:</b> hundreds of small files appear across directories, each consuming whole blocks plus metadata.</li>
+          <li><b>Delete a file:</b> normally only the directory entry is removed and blocks are marked free in a bitmap/table. Data often remains until overwritten.</li>
+        </ul>
+        <p class="small muted"><b>Logical vs physical size:</b> a 10 KB file on a 4 KB block disk uses 3 blocks (12 KB physical) — leaving 2 KB of <i>internal fragmentation</i> inside the last block.</p>
+      </div>
+
+      <div class="card">
+        <h3>B. Real file systems</h3>
+        <ul class="small">
+          <li><b>FAT32:</b> stores next-cluster pointers in a centralized File Allocation Table (cached linked allocation), avoiding extra pointer reads inside data blocks.</li>
+          <li><b>NTFS:</b> uses a Master File Table (MFT); tiny files fit directly inside the MFT record, while larger files use variable-length <i>extents</i> (runs).</li>
+          <li><b>ext4 (Linux):</b> replaces ext2/3 block pointers with an <i>extent tree</i> inside each inode, describing thousands of contiguous blocks with one entry.</li>
+          <li><b>APFS (macOS/iOS):</b> uses copy-on-write, B-tree metadata, and extents optimized for flash SSDs and fast snapshots.</li>
+        </ul>
+        <p class="small"><b>Key idea:</b> production file systems blend extents, indexes, B-trees, free-space bitmaps, and journaling rather than picking just one textbook method.</p>
+      </div>
+
+      <div class="card">
+        <h3>C. Textbook vs modern systems</h3>
+        <p class="small"><b>Contiguous → Extents:</b> storing <code>(start, length)</code> keeps metadata tiny and sequential reads fast. Modern systems allow multiple extents per file to avoid strict contiguity.</p>
+        <p class="small"><b>Linked → FAT:</b> keeping next-block pointers in a dedicated table lets the OS traverse chains in RAM without touching every data block on disk.</p>
+        <p class="small"><b>Indexed → Multi-Level Inodes:</b> Unix/ext2/3 inodes combine direct pointers with single, double, and triple indirect blocks so tiny files avoid wasted indirect blocks while huge files still scale to terabytes.</p>
+      </div>
+
+      <div class="card">
+        <h3>D. Try real-life scenarios</h3>
+        <p class="small muted">Each button runs directly on the disk simulator above using your selected allocation method.</p>
+        <div class="sc-row">
+          <button class="btn-sm" onclick="scenario('photo')">Save a photo (3 blk)</button>
+          <button class="btn-sm" onclick="scenario('video')">Download video (12 blk)</button>
+          <button class="btn-sm" onclick="scenario('del')">Delete last file</button>
+          <button class="btn-sm" onclick="scenario('frag')">Fragment disk</button>
+          <button class="btn-sm" onclick="scenario('compact')">Defragment / compact</button>
+          <button class="btn-sm" onclick="scenario('open')">Open selected file</button>
+        </div>
+        <div class="op-msg" id="scout">Pick a scenario to watch it execute on the simulator above.</div>
+      </div>
+
+      <div class="card">
+        <h3>E. HDD vs SSD behavior</h3>
+        <p class="small"><b>HDD (Hard Disk Drive):</b> a mechanical read/write head moves across spinning magnetic platters. Seeks and rotational latency cost milliseconds, so scattered blocks cause major slowdowns and contiguity/defragmentation matters.</p>
+        <p class="small"><b>SSD (Solid-State Drive):</b> no moving parts, so random reads are vastly cheaper. Still, the OS addresses logical blocks through a file system while the SSD's <b>Flash Translation Layer (FTL)</b> handles physical placement, wear levelling, and garbage collection. The <code>TRIM</code> command notifies the SSD which deleted blocks can be erased early.</p>
+      </div>
+
+      <div class="card">
+        <h3>F. Real-world takeaway</h3>
+        <p class="small">When you <b>save</b> a file, the OS locates free space and logs its address. When you <b>open</b> it, it resolves the name through the directory, loads metadata, and follows extents, links, or indexes. When you <b>grow</b> it, it extends the run or appends new pointers. When you <b>delete</b> it, it returns those blocks to the free pool. Every optimization in modern file systems solves a trade-off you can trigger live right here.</p>
+      </div>
+    </div>
+
+    <!-- Bonus Interactive Multi-Level Inode Visualizer & Calculator -->
+    <div class="card" style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <h3 style="margin:0">Combined / Multi-Level Indexed Allocation (Unix Inode Model)</h3>
+          <p class="small muted">How real OSes solve the single-index-block size limit without wasting space on tiny files.</p>
+        </div>
+        <div class="tb-group">
+          <label>Block Size
+            <select id="inBlk" onchange="calcInode()">
+              <option value="1024">1 KB</option>
+              <option value="4096" selected>4 KB</option>
+              <option value="8192">8 KB</option>
+            </select>
+          </label>
+          <label>Pointer Size
+            <select id="inPtr" onchange="calcInode()">
+              <option value="4" selected>4 bytes (32-bit)</option>
+              <option value="8">8 bytes (64-bit)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <svg class="inode-svg" viewBox="0 0 780 185" aria-label="Unix multi-level inode diagram">
+        <defs><marker id="mia" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--ac)"/></marker></defs>
+        <!-- Inode box -->
+        <rect x="16" y="16" width="146" height="154" rx="10" fill="var(--card2)" stroke="var(--vio)" stroke-width="2"/>
+        <text x="89" y="36" font-size="12" font-weight="700" text-anchor="middle" fill="var(--vio)">INODE (Metadata)</text>
+        <line x1="16" y1="44" x2="162" y2="44" stroke="var(--line)"/>
+        <rect x="28" y="54" width="122" height="22" rx="4" fill="var(--ac-soft)" stroke="var(--ac)"/>
+        <text x="89" y="69" font-size="10.5" font-weight="600" text-anchor="middle" fill="var(--tx)">12 Direct Pointers</text>
+        <rect x="28" y="84" width="122" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)"/>
+        <text x="89" y="99" font-size="10.5" font-weight="600" text-anchor="middle" fill="var(--tx)">Single Indirect (1)</text>
+        <rect x="28" y="114" width="122" height="22" rx="4" fill="var(--ac2-soft)" stroke="var(--ac2)"/>
+        <text x="89" y="129" font-size="10.5" font-weight="600" text-anchor="middle" fill="var(--tx)">Double Indirect (1)</text>
+        <rect x="28" y="144" width="122" height="20" rx="4" fill="var(--bad-soft)" stroke="var(--bad)"/>
+        <text x="89" y="158" font-size="10.5" font-weight="600" text-anchor="middle" fill="var(--tx)">Triple Indirect (1)</text>
+
+        <!-- Arrows & target boxes -->
+        <line x1="150" y1="65" x2="218" y2="38" stroke="var(--ac)" stroke-width="1.8" marker-end="url(#mia)"/>
+        <rect x="224" y="20" width="150" height="34" rx="7" fill="var(--ac-soft)" stroke="var(--ac)"/>
+        <text x="299" y="35" font-size="10.5" font-weight="700" text-anchor="middle" fill="var(--tx)">Direct Data Blocks</text>
+        <text x="299" y="48" font-size="9.5" text-anchor="middle" fill="var(--mu)">12 blocks (instant access)</text>
+
+        <line x1="150" y1="95" x2="218" y2="85" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#mia)"/>
+        <rect x="224" y="68" width="110" height="32" rx="7" fill="var(--ok-soft)" stroke="var(--ok)"/>
+        <text x="279" y="88" font-size="10" font-weight="700" text-anchor="middle" fill="var(--tx)">Index L1 (P ptrs)</text>
+        <line x1="334" y1="84" x2="394" y2="84" stroke="var(--ok)" stroke-width="1.6" marker-end="url(#mia)"/>
+        <rect x="400" y="68" width="130" height="32" rx="7" fill="var(--card2)" stroke="var(--line)"/>
+        <text x="465" y="88" font-size="10" text-anchor="middle" fill="var(--tx)">P Data Blocks</text>
+
+        <line x1="150" y1="125" x2="218" y2="125" stroke="var(--ac2)" stroke-width="1.8" marker-end="url(#mia)"/>
+        <rect x="224" y="109" width="110" height="30" rx="7" fill="var(--ac2-soft)" stroke="var(--ac2)"/>
+        <text x="279" y="128" font-size="10" font-weight="700" text-anchor="middle" fill="var(--tx)">Index L1 → L2</text>
+        <line x1="334" y1="124" x2="394" y2="124" stroke="var(--ac2)" stroke-width="1.6" marker-end="url(#mia)"/>
+        <rect x="400" y="109" width="130" height="30" rx="7" fill="var(--card2)" stroke="var(--line)"/>
+        <text x="465" y="128" font-size="10" text-anchor="middle" fill="var(--tx)">P² Data Blocks</text>
+
+        <line x1="150" y1="154" x2="218" y2="160" stroke="var(--bad)" stroke-width="1.8" marker-end="url(#mia)"/>
+        <rect x="224" y="146" width="110" height="28" rx="7" fill="var(--bad-soft)" stroke="var(--bad)"/>
+        <text x="279" y="164" font-size="10" font-weight="700" text-anchor="middle" fill="var(--tx)">L1 → L2 → L3</text>
+        <line x1="334" y1="160" x2="394" y2="160" stroke="var(--bad)" stroke-width="1.6" marker-end="url(#mia)"/>
+        <rect x="400" y="146" width="130" height="28" rx="7" fill="var(--card2)" stroke="var(--line)"/>
+        <text x="465" y="164" font-size="10" text-anchor="middle" fill="var(--tx)">P³ Data Blocks</text>
+
+        <rect x="556" y="34" width="208" height="122" rx="10" fill="var(--card2)" stroke="var(--line)"/>
+        <text x="660" y="57" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--ac)">Calculated Max File Size</text>
+        <text id="inCalcP" x="660" y="79" font-size="10.5" text-anchor="middle" fill="var(--tx)">P = 1,024 ptrs / block</text>
+        <text id="inCalcDir" x="660" y="98" font-size="10" text-anchor="middle" fill="var(--mu)">Direct: 48 KB</text>
+        <text id="inCalc1" x="660" y="114" font-size="10" text-anchor="middle" fill="var(--mu)">+ Single: 4 MB</text>
+        <text id="inCalc2" x="660" y="130" font-size="10" text-anchor="middle" fill="var(--mu)">+ Double: 4 GB</text>
+        <text id="inCalcTot" x="660" y="148" font-size="11" font-weight="700" text-anchor="middle" fill="var(--ok)">Total: ~4.00 TB</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ======================== QUIZ ======================== -->
+  <section id="quiz">
+    <div class="sec-head">
+      <div>
+        <h2>Viva Readiness Quiz</h2>
+        <p>Quick 6-question self-check covering external fragmentation, access times, compaction, FAT, and inodes.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge ac mono" id="quizScore">Score: 0 / 6</span>
+        <button class="btn-sm" onclick="renderQuiz()">Retry Quiz</button>
+      </div>
+    </div>
+    <div class="card" id="quizWrap"></div>
+  </section>
+
+  <!-- ======================== ABOUT ======================== -->
+  <section id="about">
+    <div class="card">
+      <h2>About This Simulation</h2>
+      <p class="small muted">
+        Built for <b>Operating Systems Principles and Programming [26ECSC203]</b>, KLE Technological University,
+        as an interactive ESA Part B OS Concept Simulation. Primary reference: Silberschatz, Galvin, and Gagne,
+        <i>Operating System Concepts</i> (File-System Implementation chapter).
+      </p>
+      <p class="small muted">
+        Pure client-side HTML5, CSS3, and vanilla JavaScript — zero external dependencies, works offline in Google Chrome,
+        and deploys directly to Netlify or any static host.
+      </p>
+      <p class="tiny muted" style="margin-top:8px">
+        <b>Keyboard shortcuts:</b> <code>Space</code> Play/Pause step trace · <code>→</code> Next step · <code>←</code> Prev step · <code>Ctrl+Z</code> Undo · <code>Esc</code> Close guided tour
+      </p>
+    </div>
+  </section>
+
+  <footer>File Allocation Methods Simulator · Operating Systems Principles and Programming [26ECSC203]</footer>
+
+  <!-- Toast Stack & Non-intrusive Guided Tour -->
+  <div id="toast" aria-live="polite"></div>
+  <div id="tut" class="card" role="dialog" aria-label="Guided tour">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="tt" style="margin:0"></h3>
+      <button class="btn-sm" onclick="tend()" aria-label="Close tour">✕</button>
+    </div>
+    <p class="small" id="tx"></p>
+    <div class="dots" id="td"></div>
+    <div class="row tight">
+      <button class="btn-sm" onclick="tstep(-1)">← Previous</button>
+      <button class="btn-sm pri" id="tnx" onclick="tstep(1)">Next →</button>
+      <button class="btn-sm" onclick="tend()" style="margin-left:auto">Close Tour</button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. UTILITIES & GLOBAL STATE
+       ========================================================================= */
+    const $ = id => document.getElementById(id);
+    const go = id => $(id).scrollIntoView({ behavior: 'smooth' });
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // Golden-angle hue spacing keeps neighboring files visually distinct with guaranteed text contrast
+    const fileHue = id => (id * 137.508 + 195) % 360;
+    const fileColor = id => `hsl(${fileHue(id).toFixed(1)} 66% 62%)`;
+    const fileInk = id => {
+      const h = fileHue(id);
+      return (h >= 215 && h <= 295) ? '#ffffff' : '#071320';
+    };
+    const IDX_BG = '#6d28d9';
+
+    const MAX_UNDO = 30;
+    const state = {
+      N: 64,
+      blockSizeKB: 4,
+      disk: [],      // each slot: null | { f: fileId, r: 'd' | 'i' }
+      files: [],     // { id, name, method, policy, size, logicalKB, blocks, index, corruptAt }
+      fid: 0,
+      sel: null,
+      inspected: null,
+      newIds: new Set(),
+      undoStack: [],
+      logs: [],      // { ts, level, msg }
+      algoTab: 'pseudo',
+      activePseudoLine: -1,
+      pseudoKey: 'contiguous-first',
+      rc: 0,
+      step: null,    // active step-by-step session
+      playTimer: null,
+      animTimers: [] // centralized timer list for clean cancellation
+    };
+
+    function clearAnimTimers() {
+      state.animTimers.forEach(t => clearTimeout(t));
+      state.animTimers = [];
+    }
+    function scheduleAnim(fn, ms) {
+      const t = setTimeout(fn, ms);
+      state.animTimers.push(t);
+      return t;
+    }
+
+    function toast(msg, kind = '') {
+      const el = document.createElement('div');
+      el.className = 't ' + kind;
+      el.textContent = msg;
+      $('toast').appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function logMsg(msg, level = 'info') {
+      const ts = new Date().toLocaleTimeString();
+      state.logs.unshift({ ts, level, msg });
+      if (state.logs.length > 200) state.logs.pop();
+      renderLog();
+    }
+
+    function renderLog() {
+      const flt = $('logFilter').value;
+      const items = state.logs.filter(l => flt === 'all' || l.level === flt);
+      $('log').innerHTML = items.length
+        ? items.map(l => `<div class="le ${l.level}"><span class="ts">${esc(l.ts)}</span>${esc(l.msg)}</div>`).join('')
+        : '<div class="muted small">No matching log entries.</div>';
+    }
+    function clearLog() { state.logs = []; renderLog(); toast('Log cleared'); }
+    function copyLog() {
+      const text = state.logs.map(l => `[${l.ts}] ${l.msg}`).join('\n');
+      if (navigator.clipboard && text) {
+        navigator.clipboard.writeText(text).then(() => toast('Log copied to clipboard', 's')).catch(() => toast('Copy blocked by browser', 'e'));
+      } else toast('Nothing to copy', 'w');
+    }
+
+    function pushUndo() {
+      state.undoStack.push(JSON.stringify({
+        N: state.N,
+        blockSizeKB: state.blockSizeKB,
+        disk: state.disk,
+        files: state.files,
+        fid: state.fid,
+        sel: state.sel
+      }));
+      if (state.undoStack.length > MAX_UNDO) state.undoStack.shift();
+      updateUndoBtn();
+    }
+
+    function updateUndoBtn() {
+      $('undoBtn').disabled = state.undoStack.length === 0;
+    }
+
+    function undo() {
+      if (!state.undoStack.length) return;
+      stepCancel(true);
+      clearAnimTimers();
+      const snap = JSON.parse(state.undoStack.pop());
+      state.N = snap.N;
+      state.blockSizeKB = snap.blockSizeKB;
+      state.disk = snap.disk;
+      state.files = snap.files;
+      state.fid = snap.fid;
+      state.sel = snap.sel;
+      state.inspected = null;
+      state.newIds = new Set();
+      $('diskSizeSel').value = String(state.N);
+      $('blkSizeSel').value = String(state.blockSizeKB);
+      updateUndoBtn();
+      updateSizePreview();
+      logMsg('Undid last disk operation.', 'warn');
+      toast('Undid last action');
+      render();
+    }
+
+    /* =========================================================================
+       2. DISK METRICS & FREE-RUN HELPERS
+       ========================================================================= */
+    function getFreeRuns(disk) {
+      const runs = [];
+      let start = -1;
+      for (let i = 0; i <= disk.length; i++) {
+        if (i < disk.length && disk[i] === null) {
+          if (start === -1) start = i;
+        } else if (start !== -1) {
+          runs.push({ start, end: i - 1, length: i - start });
+          start = -1;
+        }
+      }
+      return runs;
+    }
+
+    function getFreeList(disk) {
+      const out = [];
+      for (let i = 0; i < disk.length; i++) if (disk[i] === null) out.push(i);
+      return out;
+    }
+
+    function computeMetrics(disk, files, blockSizeKB = state.blockSizeKB) {
+      const N = disk.length;
+      let dataBlocks = 0, idxBlocks = 0, orphanBlocks = 0;
+      const orphanMap = new Set();
+      files.forEach(f => {
+        if (f.method === 'linked' && f.corruptAt != null) {
+          f.blocks.slice(f.corruptAt + 1).forEach(b => orphanMap.add(b));
+        }
+      });
+      for (let i = 0; i < N; i++) {
+        const cell = disk[i];
+        if (!cell) continue;
+        if (cell.r === 'i') idxBlocks++;
+        else if (orphanMap.has(i)) orphanBlocks++;
+        else dataBlocks++;
+      }
+      const used = dataBlocks + idxBlocks + orphanBlocks;
+      const free = N - used;
+      const runs = getFreeRuns(disk);
+      const maxRun = runs.reduce((m, r) => Math.max(m, r.length), 0);
+      const extFragPct = (free === 0 || maxRun === free) ? 0 : Math.round((1 - maxRun / free) * 100);
+      const internalFragKB = files.reduce((sum, f) => {
+        const physKB = f.size * blockSizeKB;
+        const logKB = f.logicalKB != null ? f.logicalKB : physKB;
+        return sum + Math.max(0, physKB - logKB);
+      }, 0);
+      const utilPct = N ? Math.round((used / N) * 100) : 0;
+      return { N, used, free, dataBlocks, idxBlocks, orphanBlocks, runs, maxRun, extFragPct, internalFragKB, utilPct };
+    }
+
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = (Math.random() * (i + 1)) | 0;
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* =========================================================================
+       3. PURE ALLOCATION ENGINE (reused by Simulator, Step Engine & 3-Way Lab)
+       ========================================================================= */
+    function chooseContiguousRun(runs, size, fitPolicy) {
+      const fitting = runs.filter(r => r.length >= size);
+      if (!fitting.length) return null;
+      if (fitPolicy === 'first') return fitting[0];
+      if (fitPolicy === 'best') return fitting.reduce((best, r) => (r.length < best.length ? r : best), fitting[0]);
+      // worst-fit
+      return fitting.reduce((best, r) => (r.length > best.length ? r : best), fitting[0]);
+    }
+
+    function allocatePure(disk, method, size, opts = {}) {
+      const fitPolicy = opts.fitPolicy || 'first';
+      const placeMode = opts.placeMode || 'first'; // 'random' | 'first'
+      const free = getFreeList(disk);
+
+      if (method === 'contiguous') {
+        if (free.length < size) {
+          return { err: `Not enough free blocks (need ${size}, have ${free.length}).` };
+        }
+        const runs = getFreeRuns(disk);
+        const chosen = chooseContiguousRun(runs, size, fitPolicy);
+        if (!chosen) {
+          const maxRun = runs.reduce((m, r) => Math.max(m, r.length), 0);
+          return { err: `External fragmentation: ${free.length} blocks are free across ${runs.length} hole(s), but largest consecutive run is ${maxRun} (need ${size}).` };
+        }
+        return {
+          blocks: Array.from({ length: size }, (_, k) => chosen.start + k),
+          index: null,
+          policy: fitPolicy,
+          chosenRun: chosen
+        };
+      }
+
+      const need = method === 'indexed' ? size + 1 : size;
+      if (free.length < need) {
+        return { err: `Not enough free blocks (need ${need}${method === 'indexed' ? ' including 1 index block' : ''}, have ${free.length}).` };
+      }
+      const picked = placeMode === 'random' ? shuffleArr(free).slice(0, need) : free.slice(0, need);
+      return method === 'indexed'
+        ? { index: picked[0], blocks: picked.slice(1), policy: placeMode }
+        : { index: null, blocks: picked, policy: placeMode };
+    }
+
+    // Pure planner that builds detailed step-by-step trace events WITHOUT mutating state.disk
+    function planAllocationSteps(disk, name, method, size, logicalKB, opts = {}) {
+      const fitPolicy = opts.fitPolicy || 'first';
+      const placeMode = opts.placeMode || 'first';
+      const free = getFreeList(disk);
+      const runs = getFreeRuns(disk);
+      const steps = [];
+
+      if (method === 'contiguous') {
+        steps.push({ line: 1, text: `Start ${fitPolicy.toUpperCase()}-FIT scan for ${size} consecutive free block(s) for "${name}".`, scan: [], cand: [], rej: [], ghost: [], kind: 'scan' });
+        if (free.length < size) {
+          steps.push({ line: 6, text: `FAIL: Only ${free.length} total free block(s) available, need ${size}.`, scan: [], cand: [], rej: [], ghost: [], kind: 'err' });
+          return { ok: false, steps, result: null };
+        }
+        let best = null;
+        for (let i = 0; i < runs.length; i++) {
+          const r = runs[i];
+          const range = Array.from({ length: r.length }, (_, k) => r.start + k);
+          if (r.length < size) {
+            steps.push({ line: 2, text: `Hole [${r.start}..${r.end}] has length ${r.length} < ${size} — skip.`, scan: range, cand: best ? best.range : [], rej: range, ghost: [], kind: 'scan' });
+          } else if (fitPolicy === 'first') {
+            best = { run: r, range };
+            steps.push({ line: 3, text: `Hole [${r.start}..${r.end}] has length ${r.length} ≥ ${size} — First-Fit stops here!`, scan: range, cand: range, rej: [], ghost: [], kind: 'scan' });
+            break;
+          } else {
+            const better = !best || (fitPolicy === 'best' ? r.length < best.run.length : r.length > best.run.length);
+            if (better) {
+              best = { run: r, range };
+              steps.push({ line: 3, text: `Hole [${r.start}..${r.end}] (len ${r.length}) fits — new ${fitPolicy.toUpperCase()} candidate!`, scan: range, cand: range, rej: [], ghost: [], kind: 'scan' });
+            } else {
+              steps.push({ line: 2, text: `Hole [${r.start}..${r.end}] (len ${r.length}) fits, keeping better candidate [${best.run.start}..${best.run.end}] (len ${best.run.length}).`, scan: range, cand: best.range, rej: [], ghost: [], kind: 'scan' });
+            }
+          }
+        }
+        if (!best) {
+          const maxRun = runs.reduce((m, r) => Math.max(m, r.length), 0);
+          steps.push({ line: 6, text: `FAIL (External fragmentation): ${free.length} blocks free, but max run is ${maxRun} (need ${size}). Try Linked, Indexed, or Compact.`, scan: [], cand: [], rej: free, ghost: [], kind: 'err' });
+          return { ok: false, steps, result: null };
+        }
+        const blocks = Array.from({ length: size }, (_, k) => best.run.start + k);
+        const placed = [];
+        for (let k = 0; k < blocks.length; k++) {
+          placed.push(blocks[k]);
+          steps.push({ line: 4, text: `Reserve block ${blocks[k]} for "${name}" logical block #${k + 1} (offset +${k}).`, scan: [blocks[k]], cand: [], rej: [], ghost: placed.slice(), kind: 'place' });
+        }
+        steps.push({ line: 5, text: `Record directory entry: (${name}, start=${blocks[0]}, length=${size}). Done!`, scan: [], cand: blocks, rej: [], ghost: blocks.slice(), kind: 'done' });
+        return { ok: true, steps, result: { name, method, policy: fitPolicy, size, logicalKB, blocks, index: null } };
+      }
+
+      if (method === 'linked') {
+        const res = allocatePure(disk, 'linked', size, { placeMode });
+        steps.push({ line: 1, text: `Check free count: need ${size} free block(s) for "${name}" (${free.length} free).`, scan: [], cand: [], rej: [], ghost: [], kind: 'scan' });
+        if (res.err) {
+          steps.push({ line: 6, text: `FAIL: ${res.err}`, scan: [], cand: [], rej: free, ghost: [], kind: 'err' });
+          return { ok: false, steps, result: null };
+        }
+        const placed = [];
+        for (let k = 0; k < res.blocks.length; k++) {
+          const b = res.blocks[k];
+          const nx = res.blocks[k + 1];
+          placed.push(b);
+          const msg = nx != null
+            ? `Reserve block ${b} (part ${k + 1}); set next-pointer → block ${nx}.`
+            : `Reserve block ${b} (part ${k + 1}, tail); set next-pointer → NULL.`;
+          steps.push({ line: nx != null ? 3 : 4, text: msg, scan: [b], cand: [], rej: [], ghost: placed.slice(), kind: 'place' });
+        }
+        steps.push({ line: 5, text: `Store directory entry: start=${res.blocks[0]}, length=${size}. Chain complete!`, scan: [], cand: res.blocks, rej: [], ghost: placed.slice(), kind: 'done' });
+        return { ok: true, steps, result: { name, method, policy: placeMode, size, logicalKB, blocks: res.blocks, index: null } };
+      }
+
+      // Indexed
+      const res = allocatePure(disk, 'indexed', size, { placeMode });
+      steps.push({ line: 1, text: `Need ${size + 1} free block(s) (1 index + ${size} data) for "${name}" (${free.length} free).`, scan: [], cand: [], rej: [], ghost: [], kind: 'scan' });
+      if (res.err) {
+        steps.push({ line: 6, text: `FAIL: ${res.err}`, scan: [], cand: [], rej: free, ghost: [], kind: 'err' });
+        return { ok: false, steps, result: null };
+      }
+      const placed = [res.index];
+      steps.push({ line: 2, text: `Reserve block ${res.index} as the dedicated INDEX block (IDX).`, scan: [res.index], cand: [], rej: [], ghost: placed.slice(), ghostIdx: res.index, kind: 'place' });
+      for (let k = 0; k < res.blocks.length; k++) {
+        const b = res.blocks[k];
+        placed.push(b);
+        steps.push({ line: 4, text: `Reserve data block ${b}; write index[${k}] = ${b} into block ${res.index}.`, scan: [b], cand: [res.index], rej: [], ghost: placed.slice(), ghostIdx: res.index, kind: 'place' });
+      }
+      steps.push({ line: 5, text: `Store directory entry: index_block=${res.index}, size=${size}. Done!`, scan: [], cand: placed.slice(), rej: [], ghost: placed.slice(), ghostIdx: res.index, kind: 'done' });
+      return { ok: true, steps, result: { name, method, policy: placeMode, size, logicalKB, blocks: res.blocks, index: res.index } };
+    }
+
+    /* =========================================================================
+       4. PSEUDOCODE & METHOD GUIDE
+       ========================================================================= */
+    const PSEUDO = {
+      'contiguous-first': [
+        'allocate_first_fit(name, size):',
+        '  for each free hole [s..e] left-to-right:',
+        '    if len(hole) < size: continue',
+        '    pick first fitting hole → [s..s+size-1]',
+        '    mark blocks occupied for name',
+        '    dir[name] = (start=s, length=size); return OK',
+        '  return FAIL (insufficient / fragmented)'
+      ],
+      'contiguous-best': [
+        'allocate_best_fit(name, size):',
+        '  best = NULL; scan ALL free holes:',
+        '    if len(hole) >= size and len < len(best):',
+        '      best = hole  // smallest leftover gap',
+        '  mark blocks [best.s .. best.s+size-1]',
+        '  dir[name] = (start, length=size); return OK',
+        '  return FAIL (no hole >= size)'
+      ],
+      'contiguous-worst': [
+        'allocate_worst_fit(name, size):',
+        '  worst = NULL; scan ALL free holes:',
+        '    if len(hole) >= size and len > len(worst):',
+        '      worst = hole  // largest leftover gap',
+        '  mark blocks [worst.s .. worst.s+size-1]',
+        '  dir[name] = (start, length=size); return OK',
+        '  return FAIL (no hole >= size)'
+      ],
+      'linked': [
+        'allocate_linked(name, size):',
+        '  if free_count < size: return FAIL',
+        '  pick any size free blocks b[0..size-1]',
+        '  for i = 0..size-2: b[i].next = b[i+1]',
+        '  b[size-1].next = NULL  // end of chain',
+        '  dir[name] = (start=b[0], length=size); return OK',
+        '  return FAIL (disk full)'
+      ],
+      'indexed': [
+        'allocate_indexed(name, size):',
+        '  if free_count < size + 1: return FAIL',
+        '  idx = pick 1 free block (index table)',
+        '  for i = 0..size-1: b = pick free block',
+        '    mark b occupied; idx[i] = b',
+        '  dir[name] = (index=idx, length=size); return OK',
+        '  return FAIL (need size + 1 free)'
+      ]
+    };
+
+    const GUIDE = {
+      contiguous: {
+        title: 'Contiguous Allocation',
+        rows: [
+          ['Core idea', 'Every file sits in consecutive blocks described by (start, length).'],
+          ['Fit policies', 'First-Fit stops at the first hole that fits; Best-Fit picks the smallest fitting hole; Worst-Fit picks the largest.'],
+          ['Direct access', 'Logical block i maps directly to physical block start + i in 1 disk read — O(1).'],
+          ['Trade-offs', 'Fastest reads and near-zero metadata, but suffers external fragmentation and difficult file growth.']
+        ]
+      },
+      linked: {
+        title: 'Linked Allocation',
+        rows: [
+          ['Core idea', 'Blocks can live anywhere on disk; each block holds a pointer to the next until NULL.'],
+          ['Growth', 'Appending simply allocates any free block and updates the old tail pointer.'],
+          ['Direct access', 'Must traverse i pointers from start — O(n) reads!'],
+          ['Trade-offs', 'Eliminates external fragmentation, but pointer overhead exists and one broken link orphans the rest of the file.']
+        ]
+      },
+      indexed: {
+        title: 'Indexed Allocation',
+        rows: [
+          ['Core idea', 'Dedicates one index block per file holding the array of pointers to all data blocks.'],
+          ['Direct access', 'Read index block, then jump directly to data block — 2 reads, O(1).'],
+          ['Growth', 'Easy to append any free block until the index table reaches capacity.'],
+          ['Trade-offs', 'No external fragmentation and fast random reads, but wastes 1 whole block even for tiny files.']
+        ]
+      }
+    };
+
+    function getCurrentPseudoKey() {
+      const m = $('method').value;
+      return m === 'contiguous' ? `contiguous-${$('fitPolicy').value}` : m;
+    }
+
+    function setAlgoTab(tab) {
+      state.algoTab = tab;
+      $('tabPseudo').classList.toggle('on', tab === 'pseudo');
+      $('tabGuide').classList.toggle('on', tab === 'guide');
+      $('pseudoView').style.display = tab === 'pseudo' ? 'block' : 'none';
+      $('guideView').style.display = tab === 'guide' ? 'block' : 'none';
+      refreshAlgoPanel();
+    }
+
+    function refreshAlgoPanel() {
+      const key = state.step ? state.step.pseudoKey : getCurrentPseudoKey();
+      const lines = PSEUDO[key] || PSEUDO['contiguous-first'];
+      $('pseudoView').innerHTML = `<pre class="pseudo">${lines.map((ln, idx) =>
+        `<span class="ln ${idx === state.activePseudoLine ? 'on' : ''}">${esc(ln)}</span>`
+      ).join('')}</pre>`;
+      const g = GUIDE[$('method').value];
+      $('guideView').innerHTML = `<h4 style="margin-bottom:6px">${g.title}</h4>` +
+        g.rows.map(([k, v]) => `<p class="small"><b>${k}:</b> ${v}</p>`).join('');
+    }
+
+    function onMethodChange() {
+      const m = $('method').value;
+      $('policyWrap').style.display = m === 'contiguous' ? 'flex' : 'none';
+      $('placeWrap').style.display = m === 'contiguous' ? 'none' : 'flex';
+      if (!state.step) state.activePseudoLine = -1;
+      refreshAlgoPanel();
+    }
+
+    /* =========================================================================
+       5. INPUT HELPERS & FILE OPERATIONS
+       ========================================================================= */
+    function readFormInputs() {
+      const rawName = $('fn').value.trim();
+      const name = rawName || `file${state.rc + 1}.txt`;
+      if (!/^[\w.\- ]+$/.test(name)) {
+        toast('Filename: use letters, digits, dot, dash, space, or underscore.', 'e');
+        return null;
+      }
+      if (state.files.some(f => f.name === name)) {
+        toast(`"${name}" already exists.`, 'e');
+        return null;
+      }
+      const rawSize = Number($('fs').value);
+      const unit = $('sizeUnit').value;
+      if (!Number.isFinite(rawSize) || rawSize <= 0) {
+        toast('Size must be greater than 0.', 'e');
+        return null;
+      }
+      let blocks, logicalKB;
+      if (unit === 'kb') {
+        logicalKB = rawSize;
+        blocks = Math.ceil(rawSize / state.blockSizeKB);
+      } else {
+        if (!Number.isInteger(rawSize)) {
+          toast('Size in blocks must be a whole number.', 'e');
+          return null;
+        }
+        blocks = rawSize;
+        logicalKB = blocks * state.blockSizeKB;
+      }
+      if (blocks < 1 || blocks > state.N) {
+        toast(`Need between 1 and ${state.N} blocks (got ${blocks}).`, 'e');
+        return null;
+      }
+      if (!rawName) state.rc++;
+      return {
+        name,
+        blocks,
+        logicalKB,
+        method: $('method').value,
+        fitPolicy: $('fitPolicy').value,
+        placeMode: $('placeMode').value
+      };
+    }
+
+    function updateSizePreview() {
+      const val = Number($('fs').value);
+      const unit = $('sizeUnit').value;
+      if (!Number.isFinite(val) || val <= 0) {
+        $('sizePrev').textContent = 'Enter a positive file size.';
+        return;
+      }
+      const blocks = unit === 'kb' ? Math.ceil(val / state.blockSizeKB) : Math.ceil(val);
+      const logKB = unit === 'kb' ? val : blocks * state.blockSizeKB;
+      const physKB = blocks * state.blockSizeKB;
+      const fragKB = Math.max(0, physKB - logKB);
+      const fragPct = physKB ? ((fragKB / physKB) * 100).toFixed(1) : '0';
+      $('sizePrev').textContent = `Logical: ${logKB} KB · Physical: ${blocks} blk (${physKB} KB) · Internal frag: ${fragKB} KB (${fragPct}%)`;
+    }
+
+    function commitFileObj(obj, quiet = false, skipUndo = false) {
+      if (!skipUndo) pushUndo();
+      const f = {
+        id: ++state.fid,
+        name: obj.name,
+        method: obj.method,
+        policy: obj.policy,
+        size: obj.size,
+        logicalKB: obj.logicalKB,
+        blocks: obj.blocks.slice(),
+        index: obj.index,
+        corruptAt: null
+      };
+      const all = f.index != null ? [f.index, ...f.blocks] : f.blocks;
+      all.forEach(b => { state.disk[b] = { f: f.id, r: b === f.index ? 'i' : 'd' }; });
+      state.files.push(f);
+      state.sel = f.id;
+      state.newIds = new Set(all);
+      const msg = f.method === 'contiguous'
+        ? `Contiguous (${f.policy}): "${f.name}" → [${f.blocks[0]}..${f.blocks.at(-1)}] (len=${f.size})`
+        : f.method === 'linked'
+          ? `Linked: "${f.name}" → ${f.blocks.join(' → ')} → NULL`
+          : `Indexed: "${f.name}" → IDX ${f.index}, data [${f.blocks.join(', ')}]`;
+      logMsg(msg, 'ok');
+      if (!quiet) toast(`Created ${f.name}`, 's');
+      render();
+      return f;
+    }
+
+    function createFromForm() {
+      stepCancel(true);
+      clearAnimTimers();
+      const inp = readFormInputs();
+      if (!inp) return;
+      const res = allocatePure(state.disk, inp.method, inp.blocks, { fitPolicy: inp.fitPolicy, placeMode: inp.placeMode });
+      if (res.err) {
+        logMsg(`FAIL create "${inp.name}": ${res.err}`, 'err');
+        $('rout').className = 'op-msg bad';
+        $('rout').textContent = res.err;
+        return toast(res.err, 'e');
+      }
+      commitFileObj({
+        name: inp.name, method: inp.method, policy: res.policy,
+        size: inp.blocks, logicalKB: inp.logicalKB, blocks: res.blocks, index: res.index
+      });
+      $('fn').value = '';
+    }
+
+    function createProgrammatic(name, size, method, opts = {}) {
+      const res = allocatePure(state.disk, method, size, opts);
+      if (res.err) {
+        if (!opts.quiet) { logMsg(`FAIL create "${name}": ${res.err}`, 'err'); toast(res.err, 'e'); }
+        return null;
+      }
+      return commitFileObj({
+        name, method, policy: res.policy, size,
+        logicalKB: opts.logicalKB != null ? opts.logicalKB : size * state.blockSizeKB,
+        blocks: res.blocks, index: res.index
+      }, !!opts.quiet, !!opts.skipUndo);
+    }
+
+    function deleteFile(id, quiet = false, skipUndo = false) {
+      stepCancel(true);
+      clearAnimTimers();
+      const f = state.files.find(x => x.id === id);
+      if (!f) return;
+      const all = f.index != null ? [f.index, ...f.blocks] : f.blocks.slice();
+      const finish = () => {
+        if (!skipUndo) pushUndo();
+        all.forEach(b => { if (state.disk[b] && state.disk[b].f === id) state.disk[b] = null; });
+        state.files = state.files.filter(x => x.id !== id);
+        if (state.sel === id) state.sel = null;
+        if (state.inspected != null && all.includes(state.inspected)) state.inspected = null;
+        state.newIds = new Set();
+        logMsg(`Deleted "${f.name}": freed ${all.length} block(s) [${all.join(', ')}]`, 'info');
+        if (!quiet) toast(`Deleted ${f.name}`);
+        render();
+      };
+      if (quiet) {
+        finish();
+      } else {
+        svgClear();
+        all.forEach(b => $('b' + b)?.classList.add('fade'));
+        scheduleAnim(finish, 290);
+      }
+    }
+
+    function rndFile() {
+      stepCancel(true);
+      const stems = ['photo', 'notes', 'song', 'clip', 'data', 'mail', 'draft', 'img', 'log', 'code'];
+      const exts = ['.jpg', '.txt', '.mp3', '.doc', '.csv', '.py'];
+      let name = '';
+      for (let tries = 0; tries < 50; tries++) {
+        name = stems[(Math.random() * stems.length) | 0] + (++state.rc) + exts[(Math.random() * exts.length) | 0];
+        if (!state.files.some(f => f.name === name)) break;
+      }
+      const size = 1 + ((Math.random() * Math.min(7, Math.floor(state.N / 6))) | 0);
+      createProgrammatic(name, size, $('method').value, { fitPolicy: $('fitPolicy').value, placeMode: $('placeMode').value });
+    }
+
+    function resetDisk(quiet = false) {
+      stepCancel(true);
+      clearAnimTimers();
+      state.disk = Array(state.N).fill(null);
+      state.files = [];
+      state.sel = null;
+      state.inspected = null;
+      state.newIds = new Set();
+      state.undoStack = [];
+      updateUndoBtn();
+      $('rout').className = 'op-msg';
+      $('rout').textContent = 'Disk is empty. Create a file or load a preset to begin.';
+      if (!quiet) {
+        state.logs = [];
+        logMsg(`Disk reset: ${state.N} blocks × ${state.blockSizeKB} KB = ${state.N * state.blockSizeKB} KB free.`, 'info');
+        toast('Disk reset');
+      }
+      render();
+    }
+
+    function changeDiskConfig() {
+      const n = Number($('diskSizeSel').value);
+      if (n === state.N) return;
+      state.N = n;
+      $('cs').max = String(n);
+      resetDisk(true);
+      logMsg(`Disk resized to ${n} blocks (${n * state.blockSizeKB} KB).`, 'warn');
+      updateSizePreview();
+      toast(`Disk resized to ${n} blocks`);
+    }
+
+    function changeBlockSize() {
+      state.blockSizeKB = Number($('blkSizeSel').value);
+      updateSizePreview();
+      render();
+      toast(`Block size set to ${state.blockSizeKB} KB`);
+    }
+
+    /* =========================================================================
+       6. GROW, READ, CORRUPT, REPAIR, COMPACT
+       ========================================================================= */
+    function growSelected() {
+      stepCancel(true);
+      clearAnimTimers();
+      const f = state.files.find(x => x.id === state.sel);
+      if (!f) return setOpMsg('Select a file in the directory first.', 'bad');
+      const g = Number($('gk').value);
+      if (!Number.isInteger(g) || g < 1) return setOpMsg('Enter a whole number ≥ 1 to grow.', 'bad');
+      const free = getFreeList(state.disk);
+      if (free.length < g) {
+        return setOpMsg(`Cannot grow "${f.name}" by ${g}: only ${free.length} free block(s) left on disk.`, 'bad');
+      }
+
+      if (f.method === 'contiguous') {
+        const last = f.blocks.at(-1);
+        const tailSlots = Array.from({ length: g }, (_, k) => last + 1 + k);
+        const fitsInPlace = tailSlots.every(b => b < state.N && state.disk[b] === null);
+        if (fitsInPlace) {
+          pushUndo();
+          tailSlots.forEach(b => { state.disk[b] = { f: f.id, r: 'd' }; });
+          f.blocks.push(...tailSlots);
+          f.size += g;
+          f.logicalKB += g * state.blockSizeKB;
+          state.newIds = new Set(tailSlots);
+          logMsg(`Grew Contiguous "${f.name}" in-place by +${g} → [${f.blocks[0]}..${f.blocks.at(-1)}]`, 'ok');
+          setOpMsg(`Grew "${f.name}" in-place! Extended into [${tailSlots.join(', ')}] (O(1) length update).`, 'ok');
+          render();
+          return;
+        }
+        // Check if relocation possible
+        const tempDisk = state.disk.map(v => (v && v.f === f.id ? null : v));
+        const reloc = allocatePure(tempDisk, 'contiguous', f.size + g, { fitPolicy: $('fitPolicy').value });
+        if (!reloc.err) {
+          pushUndo();
+          f.blocks.forEach(b => { state.disk[b] = null; });
+          reloc.blocks.forEach(b => { state.disk[b] = { f: f.id, r: 'd' }; });
+          const oldRange = `${f.blocks[0]}..${f.blocks.at(-1)}`;
+          f.blocks = reloc.blocks;
+          f.size += g;
+          f.logicalKB += g * state.blockSizeKB;
+          state.newIds = new Set(f.blocks);
+          logMsg(`Contiguous "${f.name}" blocked at tail; RELOCATED from [${oldRange}] to [${f.blocks[0]}..${f.blocks.at(-1)}].`, 'warn');
+          setOpMsg(`Neighbor blocked! OS had to relocate "${f.name}" from [${oldRange}] → [${f.blocks[0]}..${f.blocks.at(-1)}] (expensive copy!).`, 'ok');
+          render();
+          return;
+        }
+        const msg = `Cannot grow Contiguous "${f.name}" by +${g}: neighbor blocked and no run of ${f.size + g} free blocks exists. Click "Compact / Defrag" or try Linked/Indexed!`;
+        logMsg(`FAIL grow "${f.name}": ${msg}`, 'err');
+        setOpMsg(msg, 'bad');
+        toast('Contiguous grow blocked!', 'e');
+        return;
+      }
+
+      // Linked or Indexed grow easily into any free blocks
+      const picked = ($('placeMode').value === 'random' ? shuffleArr(free) : free).slice(0, g);
+      pushUndo();
+      picked.forEach(b => { state.disk[b] = { f: f.id, r: 'd' }; });
+      f.blocks.push(...picked);
+      f.size += g;
+      f.logicalKB += g * state.blockSizeKB;
+      state.newIds = new Set(picked);
+      const warnCorrupt = f.corruptAt != null ? ' (Note: chain is corrupted — new blocks lie past the broken link.)' : '';
+      logMsg(`Grew ${f.method} "${f.name}" by +${g} → added [${picked.join(', ')}] (no relocation needed).${warnCorrupt}`, f.corruptAt != null ? 'warn' : 'ok');
+      setOpMsg(`Grew ${f.method} "${f.name}" seamlessly into [${picked.join(', ')}]!${warnCorrupt}`, f.corruptAt != null ? '' : 'ok');
+      render();
+    }
+
+    function readBlock() {
+      clearAnimTimers();
+      const f = state.files.find(x => x.id === state.sel);
+      if (!f) return setOpMsg('Click a file name in the directory first.', 'bad');
+      const k = Number($('rk').value);
+      if (!Number.isInteger(k) || k < 1 || k > f.size) {
+        return setOpMsg(`Enter a logical block number from 1 to ${f.size}.`, 'bad');
+      }
+      selectFile(f.id);
+
+      let path = [];
+      let broken = false;
+      if (f.method === 'contiguous') {
+        path = [f.blocks[k - 1]];
+      } else if (f.method === 'indexed') {
+        path = [f.index, f.blocks[k - 1]];
+      } else {
+        // linked
+        if (f.corruptAt != null && (k - 1) > f.corruptAt) {
+          path = f.blocks.slice(0, f.corruptAt + 1);
+          broken = true;
+        } else {
+          path = f.blocks.slice(0, k);
+        }
+      }
+
+      setOpMsg(`Reading logical block #${k} of "${f.name}"…`, '');
+      path.forEach((blk, step) => {
+        scheduleAnim(() => {
+          document.querySelectorAll('.b.rd').forEach(el => el.classList.remove('rd'));
+          $('b' + blk)?.classList.add('rd');
+          const sub = path.slice(0, step + 1);
+          let seek = 0;
+          for (let i = 1; i < sub.length; i++) seek += Math.abs(sub[i] - sub[i - 1]);
+          if (step === path.length - 1) {
+            if (broken) {
+              const lost = f.blocks.length - (f.corruptAt + 1);
+              const msg = `BROKEN POINTER at block ${blk}! Stopped after ${sub.length} read(s). Lost access to ${lost} remaining block(s).`;
+              logMsg(`READ FAIL "${f.name}" #${k}: ${msg}`, 'err');
+              setOpMsg(msg, 'bad');
+            } else {
+              const formula = f.method === 'contiguous'
+                ? `start(${f.blocks[0]}) + ${k - 1} = ${blk}`
+                : f.method === 'indexed'
+                  ? `IDX(${f.index}) → [${k - 1}]=${blk}`
+                  : `${k} pointer hop(s)`;
+              const msg = `Read complete: "${f.name}" #${k} (physical block ${blk}) · Disk reads: ${sub.length} · Seek dist: ${seek} · ${formula} · Path: ${sub.join(' → ')}`;
+              logMsg(msg, 'ok');
+              setOpMsg(msg, 'ok');
+            }
+          } else {
+            setOpMsg(`Disk reads: ${sub.length} · Seek so far: ${seek} · Path: ${sub.join(' → ')}`, '');
+          }
+        }, step * 440);
+      });
+    }
+
+    function corruptSelected() {
+      const f = state.files.find(x => x.id === state.sel);
+      if (!f || f.method !== 'linked') return;
+      if (f.blocks.length < 2) return setOpMsg('Need at least 2 blocks in a linked file to corrupt a link.', 'bad');
+      const k = Number($('ck').value);
+      if (!Number.isInteger(k) || k < 1 || k >= f.blocks.length) {
+        return setOpMsg(`Enter a link index from 1 to ${f.blocks.length - 1}.`, 'bad');
+      }
+      pushUndo();
+      f.corruptAt = k - 1;
+      const lost = f.blocks.slice(k);
+      logMsg(`CORRUPTED pointer in "${f.name}" after block ${f.blocks[k - 1]} — orphaned [${lost.join(', ')}]`, 'err');
+      setOpMsg(`Simulated bad pointer after block ${f.blocks[k - 1]}! Try reading block #${k + 1} to see the broken chain lose [${lost.join(', ')}].`, 'bad');
+      render();
+    }
+
+    function repairSelected() {
+      const f = state.files.find(x => x.id === state.sel);
+      if (!f || f.method !== 'linked') return;
+      if (f.corruptAt == null) return setOpMsg('This file has no corrupted pointer.', '');
+      pushUndo();
+      f.corruptAt = null;
+      logMsg(`Repaired pointer chain for "${f.name}" (fsck simulated).`, 'ok');
+      setOpMsg(`Chain repaired for "${f.name}"! All blocks are reachable again.`, 'ok');
+      render();
+    }
+
+    function compactDisk() {
+      stepCancel(true);
+      clearAnimTimers();
+      if (!state.files.length) return toast('Disk is empty — nothing to compact.', 'w');
+      const before = computeMetrics(state.disk, state.files);
+      if (before.extFragPct === 0) {
+        return setOpMsg(`Disk already compact (External Frag: 0%, largest free run: ${before.maxRun} blocks).`, 'ok');
+      }
+      pushUndo();
+      const newDisk = Array(state.N).fill(null);
+      let cursor = 0;
+      const moved = new Set();
+
+      // Pack files left-to-right cleanly; index block placed right before its data blocks
+      state.files.forEach(f => {
+        if (f.method === 'indexed') {
+          if (f.index !== cursor) moved.add(cursor);
+          f.index = cursor;
+          newDisk[cursor++] = { f: f.id, r: 'i' };
+        }
+        f.blocks = f.blocks.map(oldB => {
+          if (oldB !== cursor) moved.add(cursor);
+          newDisk[cursor] = { f: f.id, r: 'd' };
+          return cursor++;
+        });
+      });
+
+      state.disk = newDisk;
+      state.newIds = moved;
+      const after = computeMetrics(state.disk, state.files);
+      const msg = `Compaction done! Ext. fragmentation: ${before.extFragPct}% → ${after.extFragPct}% · Largest free run: ${before.maxRun} → ${after.maxRun} blocks (${moved.size} block(s) relocated).`;
+      logMsg(msg, 'ok');
+      setOpMsg(msg, 'ok');
+      toast('Disk compacted!', 's');
+      render();
+    }
+
+    function setOpMsg(msg, kind = '') {
+      const el = $('rout');
+      el.className = 'op-msg' + (kind ? ' ' + kind : '');
+      el.textContent = msg;
+    }
+
+    /* =========================================================================
+       7. PRESETS & FRAGMENTATION DEMO
+       ========================================================================= */
+    function fragDemo() {
+      resetDisk(true);
+      $('method').value = 'contiguous';
+      $('fitPolicy').value = 'first';
+      onMethodChange();
+      const count = Math.floor(state.N / 4);
+      const created = [];
+      for (let i = 0; i < count; i++) {
+        created.push(createProgrammatic(`f${i}`, 4, 'contiguous', { fitPolicy: 'first', quiet: true, skipUndo: true }));
+      }
+      created.forEach((f, i) => { if (f && i % 2 === 1) deleteFile(f.id, true, true); });
+      state.undoStack = [];
+      updateUndoBtn();
+      $('fs').value = '6';
+      $('sizeUnit').value = 'blocks';
+      updateSizePreview();
+      const m = computeMetrics(state.disk, state.files);
+      logMsg(`Fragmentation demo ready: ${m.free} free blocks across ${m.runs.length} holes of 4 (Ext Frag: ${m.extFragPct}%). Try creating a 6-block Contiguous file!`, 'warn');
+      setOpMsg(`External fragmentation trap ready: ${m.free} free blocks exist, yet max run is 4. Try creating 6 blocks in Contiguous (fails!), then switch to Linked/Indexed or click Compact.`, 'ok');
+      toast('Try creating a 6-block Contiguous file!', 'w');
+    }
+
+    function applyPreset() {
+      const p = $('presetSel').value;
+      if (!p) return toast('Choose a preset first.', 'w');
+      resetDisk(true);
+      if (p === 'frag') { fragDemo(); return; }
+      if (p === 'mixed') {
+        createProgrammatic('boot.sys', 5, 'contiguous', { quiet: true, skipUndo: true });
+        createProgrammatic('notes.txt', 4, 'linked', { placeMode: 'random', quiet: true, skipUndo: true });
+        createProgrammatic('photo.jpg', 6, 'indexed', { placeMode: 'random', quiet: true, skipUndo: true });
+        createProgrammatic('app.bin', 7, 'contiguous', { quiet: true, skipUndo: true });
+        createProgrammatic('mail.db', 3, 'linked', { placeMode: 'random', quiet: true, skipUndo: true });
+        logMsg('Loaded Mixed Workload (Contiguous + Linked + Indexed on one disk).', 'info');
+        setOpMsg('Mixed workload loaded! Click each file to inspect extents, pointer arrows, or index blocks.', 'ok');
+      } else if (p === 'fit') {
+        $('method').value = 'contiguous';
+        onMethodChange();
+        const layout = state.N === 32
+          ? [['A', 2], ['H1', 4], ['B', 2], ['H2', 2], ['C', 2], ['H3', 7], ['D', 2], ['H4', 3], ['E', 2], ['F', 6]]
+          : [['A', 4], ['H1', 6], ['B', 4], ['H2', 3], ['C', 4], ['H3', 9], ['D', 4], ['H4', 5], ['E', 4], ['F', state.N - 43]];
+        const made = {};
+        layout.forEach(([nm, sz]) => {
+          if (sz > 0) made[nm] = createProgrammatic(nm, sz, 'contiguous', { fitPolicy: 'first', quiet: true, skipUndo: true });
+        });
+        ['H1', 'H2', 'H3', 'H4'].forEach(k => made[k] && deleteFile(made[k].id, true, true));
+        const hSizes = state.N === 32 ? '4, 2, 7, 3' : '6, 3, 9, 5';
+        const reqSz = state.N === 32 ? 3 : 4;
+        $('fn').value = 'test.bin';
+        $('fs').value = String(reqSz);
+        $('sizeUnit').value = 'blocks';
+        updateSizePreview();
+        logMsg(`Fit-policy demo ready: exact holes of sizes ${hSizes}. Try Step-by-Step for size ${reqSz} with First-Fit vs Best-Fit vs Worst-Fit!`, 'warn');
+        setOpMsg(`Exact holes of ${hSizes} blocks ready! Switch Fit Policy and click "Step-by-Step" for test.bin (${reqSz} blk) to watch each policy pick a different hole.`, 'ok');
+      } else if (p === 'tiny') {
+        $('method').value = 'indexed';
+        onMethodChange();
+        for (let i = 1; i <= 10; i++) {
+          createProgrammatic(`cfg${i}.ini`, 1, 'indexed', { placeMode: 'first', quiet: true, skipUndo: true });
+        }
+        logMsg('Tiny Files demo: 10 files × 1 data block used 20 blocks (50% index overhead!).', 'warn');
+        setOpMsg('Notice the violet Overhead bar! 10 one-block Indexed files waste 10 whole blocks (50%) just for index tables.', 'ok');
+      } else if (p === 'growth') {
+        createProgrammatic('contig.log', 4, 'contiguous', { quiet: true, skipUndo: true });
+        createProgrammatic('blocker.dat', 3, 'contiguous', { quiet: true, skipUndo: true });
+        createProgrammatic('chain.log', 4, 'linked', { placeMode: 'random', quiet: true, skipUndo: true });
+        createProgrammatic('idx.dat', 4, 'indexed', { placeMode: 'random', quiet: true, skipUndo: true });
+        $('gk').value = '3';
+        $('rk').value = '4';
+        logMsg('Growth & Random Read demo ready: compare growing contig.log vs chain.log vs idx.dat, and reading block #4.', 'info');
+        setOpMsg('Select each file and click "Read Block #4" (1 vs 4 vs 2 reads!) or "Grow +3" to see Contiguous relocate while Linked/Indexed grow smoothly.', 'ok');
+      }
+      state.undoStack = [];
+      updateUndoBtn();
+      render();
+      toast('Preset loaded!', 's');
+    }
+
+    /* =========================================================================
+       8. TRUE STEP-BY-STEP PLAYBACK ENGINE
+       ========================================================================= */
+    function stepStart() {
+      stepCancel(true);
+      clearAnimTimers();
+      const inp = readFormInputs();
+      if (!inp) return;
+      const plan = planAllocationSteps(state.disk, inp.name, inp.method, inp.blocks, inp.logicalKB, {
+        fitPolicy: inp.fitPolicy,
+        placeMode: inp.placeMode
+      });
+      const pseudoKey = inp.method === 'contiguous' ? `contiguous-${inp.fitPolicy}` : inp.method;
+      state.step = {
+        plan,
+        idx: -1,
+        committed: false,
+        pseudoKey,
+        meta: inp
+      };
+      state.sel = null;
+      state.newIds = new Set();
+      $('stepControls').style.display = 'flex';
+      setAlgoTab('pseudo');
+      stepMove(1);
+    }
+
+    function stepMove(delta) {
+      if (!state.step) return;
+      const next = Math.max(0, Math.min(state.step.plan.steps.length - 1, state.step.idx + delta));
+      state.step.idx = next;
+      const cur = state.step.plan.steps[next];
+      state.activePseudoLine = cur.line;
+
+      // Update panel UI
+      const total = state.step.plan.steps.length;
+      const box = $('stepBox');
+      box.className = 'step-box' + (cur.kind === 'err' ? ' err' : cur.kind === 'done' ? ' done' : '');
+      $('stepTitle').textContent = cur.kind === 'err'
+        ? `Allocation Failed — ${state.step.meta.name}`
+        : cur.kind === 'done'
+          ? `Ready to Commit — ${state.step.meta.name}`
+          : `Tracing ${state.step.meta.method.toUpperCase()} — ${state.step.meta.name}`;
+      $('stepCount').textContent = `${next + 1} / ${total}`;
+      $('stepBar').style.width = `${((next + 1) / total) * 100}%`;
+      $('steptext').textContent = cur.text;
+      $('stPrev').disabled = next === 0;
+      $('stNext').disabled = next === total - 1;
+      $('stCommit').style.display = state.step.plan.ok && !state.step.committed ? 'inline-block' : 'none';
+
+      refreshAlgoPanel();
+      render();
+
+      // Auto-commit when reaching the final success step? Keep manual Commit OR auto-pause cleanly
+      if (next === total - 1) stopPlay();
+    }
+
+    function togglePlay() {
+      if (!state.step) return;
+      if (state.playTimer) {
+        stopPlay();
+      } else {
+        if (state.step.idx >= state.step.plan.steps.length - 1) state.step.idx = -1;
+        $('stPlay').textContent = '❚❚ Pause';
+        const tick = () => {
+          if (!state.step || state.step.idx >= state.step.plan.steps.length - 1) {
+            stopPlay();
+            return;
+          }
+          stepMove(1);
+          const delay = 1550 - Number($('stepSpeed').value);
+          state.playTimer = setTimeout(tick, Math.max(150, delay));
+        };
+        tick();
+      }
+    }
+
+    function stopPlay() {
+      if (state.playTimer) { clearTimeout(state.playTimer); state.playTimer = null; }
+      $('stPlay').textContent = '▶ Play';
+    }
+
+    function stepCommitNow() {
+      if (!state.step || !state.step.plan.ok || state.step.committed) return;
+      const res = state.step.plan.result;
+      state.step.committed = true;
+      stepCancel(true);
+      commitFileObj(res);
+      $('fn').value = '';
+    }
+
+    function stepCancel(silent = false) {
+      stopPlay();
+      const had = !!state.step;
+      state.step = null;
+      state.activePseudoLine = -1;
+      $('stepControls').style.display = 'none';
+      $('stepBox').className = 'step-box idle';
+      $('stepTitle').textContent = 'Step-by-Step Engine (Idle)';
+      $('stepCount').textContent = '0 / 0';
+      $('stepBar').style.width = '0%';
+      $('steptext').innerHTML = 'Press <b>Step-by-Step</b> to trace block scanning, pointer linking, or index filling without committing until done.';
+      if (had && !silent) {
+        refreshAlgoPanel();
+        render();
+        toast('Step trace closed');
+      }
+    }
+
+    /* =========================================================================
+       9. RENDERING (DISK GRID, SVG ARROWS, INSPECTOR, DIRECTORY)
+       ========================================================================= */
+    function render() {
+      $('diskSummary').textContent = `${state.N} blocks × ${state.blockSizeKB} KB = ${state.N * state.blockSizeKB} KB`;
+      const m = computeMetrics(state.disk, state.files, state.blockSizeKB);
+
+      $('metrics').innerHTML = [
+        ['Total', `${m.N}`, `${m.N * state.blockSizeKB} KB`, ''],
+        ['Used', `${m.used}`, `${m.utilPct}% full`, ''],
+        ['Free', `${m.free}`, `${m.free * state.blockSizeKB} KB`, 'ok'],
+        ['Files', `${state.files.length}`, `${m.idxBlocks} IDX blk`, ''],
+        ['Ext. Frag', `${m.extFragPct}%`, '1 − maxRun/free', m.extFragPct >= 50 ? 'bad' : m.extFragPct > 0 ? 'warn' : 'ok'],
+        ['Max Run', `${m.maxRun}`, 'largest hole', m.maxRun <= 2 && m.free > 4 ? 'bad' : ''],
+        ['Free Holes', `${m.runs.length}`, 'disjoint gaps', m.runs.length >= 4 ? 'warn' : ''],
+        ['Int. Frag', `${m.internalFragKB} KB`, 'last-block waste', m.internalFragKB > 0 ? 'vio' : '']
+      ].map(([lbl, val, tip, cls]) =>
+        `<div class="met ${cls}" title="${esc(tip)}"><b>${val}</b><span>${lbl}</span></div>`
+      ).join('');
+
+      $('sbData').style.width = `${(m.dataBlocks / m.N) * 100}%`;
+      $('sbIdx').style.width = `${(m.idxBlocks / m.N) * 100}%`;
+      $('sbCorrupt').style.width = `${(m.orphanBlocks / m.N) * 100}%`;
+
+      // Determine step overlay sets
+      const st = state.step && state.step.idx >= 0 ? state.step.plan.steps[state.step.idx] : null;
+      const scanSet = new Set(st ? st.scan : []);
+      const candSet = new Set(st ? st.cand : []);
+      const rejSet = new Set(st ? st.rej : []);
+      const ghostSet = new Set(st ? st.ghost : []);
+      const ghostIdx = st ? st.ghostIdx : null;
+
+      // Orphan map for corrupted linked files
+      const orphanSet = new Set();
+      const corruptSrcSet = new Set();
+      state.files.forEach(f => {
+        if (f.method === 'linked' && f.corruptAt != null) {
+          corruptSrcSet.add(f.blocks[f.corruptAt]);
+          f.blocks.slice(f.corruptAt + 1).forEach(b => orphanSet.add(b));
+        }
+      });
+
+      const showN = $('tn').checked;
+      const showP = $('tp').checked;
+      const showH = $('th').checked;
+      const grid = $('grid');
+      grid.className = `${state.N === 128 ? 'c16 ' : ''}${showN ? '' : 'hide-n '}${showP ? '' : 'hide-p'}`.trim();
+
+      const fileMap = new Map(state.files.map(f => [f.id, f]));
+
+      grid.innerHTML = state.disk.map((cell, i) => {
+        const f = cell ? fileMap.get(cell.f) : null;
+        const cls = ['b'];
+        let style = '';
+        let nameLbl = '';
+        let ptrLbl = '';
+
+        if (f) {
+          cls.push('u');
+          const bg = cell.r === 'i' ? IDX_BG : fileColor(f.id);
+          const ink = cell.r === 'i' ? '#ffffff' : fileInk(f.id);
+          style = `background:${bg};color:${ink};`;
+          if (cell.r === 'i') cls.push('ix');
+          if (state.sel === f.id) cls.push('hi');
+          if (orphanSet.has(i)) cls.push('orph');
+          if (corruptSrcSet.has(i)) cls.push('corrupt-src');
+          nameLbl = esc(f.name);
+          if (cell.r === 'i') ptrLbl = 'IDX';
+          else if (f.method === 'linked') {
+            const pos = f.blocks.indexOf(i);
+            const nx = f.blocks[pos + 1];
+            if (f.corruptAt === pos) ptrLbl = '✕ERR';
+            else ptrLbl = nx == null ? 'NULL' : '→' + nx;
+          }
+        } else {
+          if (showH) cls.push('hole-hl');
+          if (ghostSet.has(i)) {
+            cls.push('ghost');
+            nameLbl = esc(state.step.meta.name.slice(0, 6));
+            ptrLbl = i === ghostIdx ? 'IDX' : 'NEW';
+          }
+        }
+
+        if (state.inspected === i) cls.push('insp');
+        if (state.newIds.has(i)) cls.push('pop');
+        if (scanSet.has(i)) cls.push('scan');
+        if (candSet.has(i)) cls.push('cand');
+        if (rejSet.has(i)) cls.push('rej');
+
+        const title = f
+          ? `Block ${i} (${i * state.blockSizeKB}–${(i + 1) * state.blockSizeKB} KB) · ${f.name}${cell.r === 'i' ? ' [INDEX]' : ''}${orphanSet.has(i) ? ' [ORPHANED]' : ''}`
+          : `Block ${i} (${i * state.blockSizeKB}–${(i + 1) * state.blockSizeKB} KB) · Free`;
+
+        return `<div id="b${i}" class="${cls.join(' ')}" style="${style}" title="${esc(title)}" onclick="inspectBlock(${i})">
+          <span class="bn-lbl">${i}</span>
+          ${nameLbl ? `<span class="nm-lbl">${nameLbl}</span>` : ''}
+          ${ptrLbl ? `<span class="pt-lbl">${ptrLbl}</span>` : ''}
+        </div>`;
+      }).join('');
+
+      // Free holes strip
+      $('holesWrap').innerHTML = m.runs.length
+        ? `<span>Free holes (${m.runs.length}):</span>` + m.runs.slice(0, 16).map(r =>
+          `<span class="hole-pill">[${r.start}–${r.end}: ${r.length}]</span>`
+        ).join('') + (m.runs.length > 16 ? `<span class="tiny muted">+${m.runs.length - 16} more</span>` : '')
+        : '<span class="badge bad">Disk 100% Full — 0 free holes</span>';
+
+      // File directory table
+      $('dirCount').textContent = `${state.files.length} file${state.files.length === 1 ? '' : 's'}`;
+      $('dirb').innerHTML = state.files.length ? state.files.map(f => {
+        const physKB = f.size * state.blockSizeKB;
+        const logKB = f.logicalKB != null ? f.logicalKB : physKB;
+        const blkText = f.method === 'indexed'
+          ? `IDX ${f.index} | ${f.blocks.join(', ')}`
+          : f.method === 'contiguous'
+            ? `${f.blocks[0]}..${f.blocks.at(-1)}`
+            : f.blocks.join('→');
+        const corruptTag = f.corruptAt != null ? ' <span class="badge bad">BROKEN</span>' : '';
+        return `<tr class="${state.sel === f.id ? 'sel-row' : ''}">
+          <td><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${fileColor(f.id)};margin-right:5px"></span><a href="#" onclick="selectFile(${f.id});return false"><b>${esc(f.name)}</b></a>${corruptTag}</td>
+          <td>${f.method}${f.method === 'contiguous' ? ` <span class="tiny muted">(${f.policy})</span>` : ''}</td>
+          <td class="mono small">${logKB}→${physKB} KB <span class="muted">(${f.size}b)</span></td>
+          <td class="mono tiny">${esc(blkText)}</td>
+          <td class="mono small">${f.index != null ? `IDX ${f.index}` : f.blocks[0]}</td>
+          <td><button class="btn-sm dng" onclick="deleteFile(${f.id})">Delete</button></td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="6" class="muted small">Disk is empty. Create a file or load a viva preset above.</td></tr>';
+
+      // Selected file summary & linked corruption toggle
+      const selF = state.files.find(x => x.id === state.sel);
+      if (selF) {
+        $('det').innerHTML = selF.method === 'linked'
+          ? `<b>${esc(selF.name)}</b> chain: <span class="mono">${selF.blocks.join(' → ')} → NULL</span>${selF.corruptAt != null ? ` · <b style="color:var(--bad)">Broken after block ${selF.blocks[selF.corruptAt]}</b>` : ''}`
+          : selF.method === 'indexed'
+            ? `<b>${esc(selF.name)}</b> index table (block ${selF.index}): <span class="mono">${selF.blocks.map((b, k) => `[${k}]→${b}`).join(' ')}</span>`
+            : `<b>${esc(selF.name)}</b> extent: <span class="mono">start=${selF.blocks[0]}, length=${selF.size} (${selF.blocks[0]}..${selF.blocks.at(-1)})</span>`;
+        $('linkOpsRow').style.display = selF.method === 'linked' ? 'flex' : 'none';
+      } else {
+        $('det').textContent = 'Select a file or click a disk block to inspect its layout and run Read, Grow, or Corrupt Pointer operations.';
+        $('linkOpsRow').style.display = 'none';
+      }
+
+      renderInspector();
+      refreshAlgoPanel();
+      requestAnimationFrame(drawArrows);
+    }
+
+    function inspectBlock(i) {
+      state.inspected = i;
+      const cell = state.disk[i];
+      if (cell) {
+        state.sel = cell.f;
+        state.newIds = new Set();
+      }
+      render();
+    }
+
+    function renderInspector() {
+      const box = $('inspector');
+      const i = state.inspected;
+      if (i == null) {
+        box.innerHTML = '<span class="muted">Click any block on the grid to inspect its physical address, owner, pointer, and fragmentation.</span>';
+        return;
+      }
+      const cell = state.disk[i];
+      const kbStart = i * state.blockSizeKB;
+      const kbEnd = (i + 1) * state.blockSizeKB;
+      if (!cell) {
+        const run = getFreeRuns(state.disk).find(r => i >= r.start && i <= r.end);
+        box.innerHTML = `<div><b class="mono">Block #${i}</b> (${kbStart}–${kbEnd} KB) · <span class="badge ok">FREE</span> · Inside free run <code>[${run.start}..${run.end}]</code> (length <b>${run.length}</b>)</div>`;
+        return;
+      }
+      const f = state.files.find(x => x.id === cell.f);
+      if (!f) return;
+      if (cell.r === 'i') {
+        box.innerHTML = `<div><b class="mono">Block #${i}</b> (${kbStart}–${kbEnd} KB) · <span class="badge amb">INDEX</span> of <b>${esc(f.name)}</b> · Maps ${f.size} slot(s): <code>${f.blocks.map((b, k) => `[${k}]=${b}`).join(' ')}</code></div>`;
+        return;
+      }
+      const pos = f.blocks.indexOf(i);
+      const frag = Math.max(0, f.size * state.blockSizeKB - (f.logicalKB ?? f.size * state.blockSizeKB));
+      let extra = '';
+      if (f.method === 'linked') {
+        if (f.corruptAt === pos) extra = ' · <span class="badge bad">BROKEN NEXT PTR</span>';
+        else if (f.corruptAt != null && pos > f.corruptAt) extra = ' · <span class="badge bad">ORPHANED</span>';
+        else extra = ` · next → <code>${f.blocks[pos + 1] ?? 'NULL'}</code>`;
+      } else if (f.method === 'contiguous') {
+        extra = ` · offset <code>+${pos}</code> from start <code>${f.blocks[0]}</code>`;
+      } else {
+        extra = ` · referenced by <code>IDX ${f.index}[${pos}]</code>`;
+      }
+      box.innerHTML = `<div><b class="mono">Block #${i}</b> (${kbStart}–${kbEnd} KB) · <b>${esc(f.name)}</b> (part ${pos + 1}/${f.size})${extra}${pos === f.size - 1 && frag > 0 ? ` · last-block waste: <b>${frag} KB</b>` : ''}</div>
+        <button class="btn-sm" onclick="$('rk').value='${pos + 1}';readBlock()">Read #${pos + 1}</button>`;
+    }
+
+    function selectFile(id) {
+      state.sel = id;
+      state.newIds = new Set();
+      render();
+    }
+
+    function svgClear() { $('svg').innerHTML = ''; }
+
+    function drawArrows() {
+      const svg = $('svg');
+      const gwRect = $('gw').getBoundingClientRect();
+      if (!gwRect.width || !gwRect.height) return;
+      svg.setAttribute('viewBox', `0 0 ${gwRect.width} ${gwRect.height}`);
+
+      const f = state.files.find(x => x.id === state.sel);
+      if (!$('tp').checked || !f || f.method === 'contiguous') {
+        svg.innerHTML = '';
+        return;
+      }
+
+      const center = idx => {
+        const el = $('b' + idx);
+        if (!el) return [0, 0, 28];
+        const r = el.getBoundingClientRect();
+        return [r.left - gwRect.left + r.width / 2, r.top - gwRect.top + r.height / 2, Math.min(r.width, r.height)];
+      };
+
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const strokeBg = isLight ? '#ffffff' : '#0a0f1c';
+      const arrowCol = isLight ? '#d97706' : '#fbbf24';
+      const badCol = '#f87171';
+
+      let h = `<defs>
+        <marker id="ar-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${arrowCol}" stroke="${strokeBg}" stroke-width="1.2"/></marker>
+        <marker id="ar-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${badCol}" stroke="${strokeBg}" stroke-width="1.2"/></marker>
+      </defs>`;
+
+      const curve = (i, j, dashed, broken) => {
+        const [a, b, s] = center(i), [x, y] = center(j);
+        const dx = x - a, dy = y - b, L = Math.hypot(dx, dy) || 1;
+        const ux = dx / L, uy = dy / L;
+        const pad = Math.max(10, s * 0.36);
+        const p = [a + ux * pad, b + uy * pad];
+        const q = [x - ux * (pad + 1.5), y - uy * (pad + 1.5)];
+        const mx = (a + x) / 2 - uy * Math.min(28, L * 0.14);
+        const my = (b + y) / 2 + ux * Math.min(28, L * 0.14);
+        const d = `M${p[0].toFixed(1)} ${p[1].toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+        const col = broken ? badCol : arrowCol;
+        const mark = broken ? 'ar-bad' : 'ar-ok';
+        let seg = `<path d="${d}" fill="none" stroke="${strokeBg}" stroke-width="3.6" stroke-linecap="round" opacity="0.55"/>
+          <path d="${d}" fill="none" stroke="${col}" stroke-width="2" ${dashed || broken ? 'stroke-dasharray="5 3.5"' : ''} stroke-linecap="round" opacity="0.88" marker-end="url(#${mark})"/>`;
+        if (broken) {
+          seg += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="8" fill="${badCol}" stroke="${strokeBg}" stroke-width="1.5"/>
+            <text x="${mx.toFixed(1)}" y="${(my + 3.5).toFixed(1)}" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">✕</text>`;
+        }
+        return seg;
+      };
+
+      const badge = (i, txt) => {
+        const [a, b, s] = center(i);
+        const r = Math.max(6, Math.min(8, s * 0.16));
+        const bx = a - s * 0.33, by = b - s * 0.30;
+        return `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${r.toFixed(1)}" fill="${arrowCol}" stroke="${strokeBg}" stroke-width="1.3"/>
+          <text x="${bx.toFixed(1)}" y="${(by + 3.1).toFixed(1)}" font-size="${(r * 1.15).toFixed(1)}" font-weight="700" text-anchor="middle" fill="#071320">${txt}</text>`;
+      };
+
+      if (f.method === 'linked') {
+        for (let k = 0; k < f.blocks.length - 1; k++) {
+          h += curve(f.blocks[k], f.blocks[k + 1], false, f.corruptAt === k);
+        }
+        f.blocks.forEach((b, k) => { h += badge(b, k + 1); });
+      } else {
+        f.blocks.forEach(d => { h += curve(f.index, d, true, false); });
+        f.blocks.forEach((b, k) => { h += badge(b, k); });
+        const [ix, iy, s] = center(f.index);
+        h += `<circle cx="${ix.toFixed(1)}" cy="${iy.toFixed(1)}" r="${(s * 0.4).toFixed(1)}" fill="none" stroke="${arrowCol}" stroke-width="2.4"/>`;
+      }
+      svg.innerHTML = h;
+    }
+
+    /* =========================================================================
+       10. 3-WAY SIDE-BY-SIDE COMPARISON LAB
+       ========================================================================= */
+    const LAB_PRESETS = {
+      frag: [
+        { op: 'create', name: 'f1', size: 7 }, { op: 'create', name: 'f2', size: 7 },
+        { op: 'create', name: 'f3', size: 7 }, { op: 'create', name: 'f4', size: 7 },
+        { op: 'create', name: 'f5', size: 7 }, { op: 'create', name: 'f6', size: 7 },
+        { op: 'create', name: 'f7', size: 7 }, { op: 'create', name: 'f8', size: 7 },
+        { op: 'del', name: 'f2' }, { op: 'del', name: 'f4' }, { op: 'del', name: 'f6' }, { op: 'del', name: 'f8' },
+        { op: 'create', name: 'big', size: 16 }
+      ],
+      mixed: [
+        { op: 'create', name: 'os', size: 6 }, { op: 'create', name: 'doc', size: 5 },
+        { op: 'create', name: 'vid', size: 10 }, { op: 'create', name: 'img', size: 6 },
+        { op: 'del', name: 'doc' }, { op: 'create', name: 'app', size: 8 },
+        { op: 'grow', name: 'os', size: 3 }, { op: 'create', name: 'tmp', size: 4 }
+      ],
+      tiny: Array.from({ length: 16 }, (_, i) => ({ op: 'create', name: `t${i + 1}`, size: 1 })),
+      growth: [
+        { op: 'create', name: 'a', size: 5 }, { op: 'create', name: 'b', size: 5 },
+        { op: 'create', name: 'c', size: 5 }, { op: 'grow', name: 'a', size: 4 },
+        { op: 'grow', name: 'b', size: 4 }, { op: 'del', name: 'a' },
+        { op: 'create', name: 'd', size: 12 }, { op: 'grow', name: 'c', size: 6 }
+      ]
+    };
+
+    const lab = {
+      queue: [],
+      cursor: 0,
+      disks: {}
+    };
+
+    function freshLabDisks() {
+      const mk = () => ({ disk: Array(64).fill(null), files: [], fid: 0, ok: 0, fail: 0, lastNote: 'Ready.' });
+      lab.disks = { contiguous: mk(), linked: mk(), indexed: mk() };
+      lab.cursor = 0;
+    }
+
+    function loadLabPreset() {
+      const key = $('labPreset').value;
+      lab.queue = LAB_PRESETS[key].map(o => ({ ...o }));
+      freshLabDisks();
+      renderLab();
+    }
+
+    function resetLabRun() {
+      freshLabDisks();
+      renderLab();
+    }
+
+    function addLabOp() {
+      const op = $('labOpType').value;
+      const name = $('labOpName').value.trim();
+      const size = Number($('labOpSize').value);
+      if (!name || !/^[\w.\-]+$/.test(name)) return toast('Enter a valid short filename.', 'e');
+      if (op !== 'del' && (!Number.isInteger(size) || size < 1 || size > 32)) return toast('Size must be 1–32.', 'e');
+      lab.queue.push(op === 'del' ? { op, name } : { op, name, size });
+      $('labOpName').value = '';
+      renderLab();
+    }
+
+    function mirrorMainToLab() {
+      if (!state.files.length) return toast('Main simulator disk is empty.', 'w');
+      lab.queue = state.files.map(f => ({ op: 'create', name: f.name, size: f.size }));
+      freshLabDisks();
+      runLabAll();
+      toast('Copied main simulator files into 3-Way Lab!', 's');
+    }
+
+    function execLabOpOnMethod(env, method, item, fitPolicy) {
+      if (item.op === 'create') {
+        if (env.files.some(f => f.name === item.name)) {
+          env.fail++; env.lastNote = `FAIL create ${item.name} (exists)`; return;
+        }
+        const res = allocatePure(env.disk, method, item.size, { fitPolicy, placeMode: 'first' });
+        if (res.err) {
+          env.fail++; env.lastNote = `FAIL create ${item.name} (${item.size}b): ${method === 'contiguous' ? 'fragmented/full' : 'no space'}`;
+          return;
+        }
+        const f = { id: ++env.fid, name: item.name, method, size: item.size, logicalKB: item.size * state.blockSizeKB, blocks: res.blocks, index: res.index };
+        const all = f.index != null ? [f.index, ...f.blocks] : f.blocks;
+        all.forEach(b => { env.disk[b] = { f: f.id, r: b === f.index ? 'i' : 'd' }; });
+        env.files.push(f);
+        env.ok++; env.lastNote = `OK create ${item.name} (${item.size}b)`;
+        return;
+      }
+      if (item.op === 'del') {
+        const f = env.files.find(x => x.name === item.name);
+        if (!f) { env.fail++; env.lastNote = `FAIL del ${item.name} (missing)`; return; }
+        const all = f.index != null ? [f.index, ...f.blocks] : f.blocks;
+        all.forEach(b => { env.disk[b] = null; });
+        env.files = env.files.filter(x => x.id !== f.id);
+        env.ok++; env.lastNote = `OK del ${item.name}`;
+        return;
+      }
+      if (item.op === 'grow') {
+        const f = env.files.find(x => x.name === item.name);
+        if (!f) { env.fail++; env.lastNote = `FAIL grow ${item.name} (missing)`; return; }
+        const free = getFreeList(env.disk);
+        if (free.length < item.size) { env.fail++; env.lastNote = `FAIL grow ${item.name} (full)`; return; }
+        if (method === 'contiguous') {
+          const last = f.blocks.at(-1);
+          const tail = Array.from({ length: item.size }, (_, k) => last + 1 + k);
+          if (tail.every(b => b < 64 && env.disk[b] === null)) {
+            tail.forEach(b => { env.disk[b] = { f: f.id, r: 'd' }; });
+            f.blocks.push(...tail); f.size += item.size;
+            env.ok++; env.lastNote = `OK grow ${item.name} (+${item.size}b in-place)`;
+          } else {
+            env.fail++; env.lastNote = `FAIL grow ${item.name} (+${item.size}b blocked!)`;
+          }
+        } else {
+          const picked = free.slice(0, item.size);
+          picked.forEach(b => { env.disk[b] = { f: f.id, r: 'd' }; });
+          f.blocks.push(...picked); f.size += item.size;
+          env.ok++; env.lastNote = `OK grow ${item.name} (+${item.size}b)`;
+        }
+      }
+    }
+
+    function stepLabOnce() {
+      if (lab.cursor >= lab.queue.length) return toast('Workload finished. Click Reset Lab to replay.', 'w');
+      const item = lab.queue[lab.cursor++];
+      const fit = $('labFit').value;
+      ['contiguous', 'linked', 'indexed'].forEach(m => execLabOpOnMethod(lab.disks[m], m, item, fit));
+      renderLab();
+    }
+
+    function runLabAll() {
+      if (lab.cursor >= lab.queue.length) freshLabDisks();
+      while (lab.cursor < lab.queue.length) {
+        const item = lab.queue[lab.cursor++];
+        const fit = $('labFit').value;
+        ['contiguous', 'linked', 'indexed'].forEach(m => execLabOpOnMethod(lab.disks[m], m, item, fit));
+      }
+      renderLab();
+    }
+
+    function computeLabStats(env, method) {
+      const m = computeMetrics(env.disk, env.files, state.blockSizeKB);
+      // Avg random-access reads across every block of every live file
+      let totalReads = 0, totalBlocks = 0, seekDist = 0;
+      env.files.forEach(f => {
+        for (let k = 1; k <= f.size; k++) {
+          totalBlocks++;
+          if (method === 'contiguous') totalReads += 1;
+          else if (method === 'indexed') totalReads += 2;
+          else totalReads += k;
+        }
+        const seq = f.index != null ? [f.index, ...f.blocks] : f.blocks;
+        for (let i = 1; i < seq.length; i++) seekDist += Math.abs(seq[i] - seq[i - 1]);
+      });
+      const avgReads = totalBlocks ? (totalReads / totalBlocks) : 0;
+      return { ...m, avgReads, seekDist, ok: env.ok, fail: env.fail };
+    }
+
+    function renderLab() {
+      $('labFitLbl').textContent = { first: 'First-Fit', best: 'Best-Fit', worst: 'Worst-Fit' }[$('labFit').value];
+      $('labQueue').innerHTML = lab.queue.map((o, i) => {
+        const lbl = o.op === 'del' ? `DEL ${o.name}` : o.op === 'grow' ? `GROW ${o.name} +${o.size}` : `NEW ${o.name}(${o.size})`;
+        const cls = i < lab.cursor ? 'done' : i === lab.cursor ? 'cur' : '';
+        return `<span class="q-chip ${cls}">${i + 1}. ${esc(lbl)}</span>`;
+      }).join('');
+
+      const stats = {};
+      ['contiguous', 'linked', 'indexed'].forEach(m => {
+        const env = lab.disks[m];
+        stats[m] = computeLabStats(env, m);
+        const badge = $(`labBadge-${m}`);
+        badge.className = 'badge ' + (env.fail > 0 ? 'bad' : env.ok > 0 ? 'ok' : '');
+        badge.textContent = `${env.ok} ok · ${env.fail} fail`;
+        $(`labNote-${m}`).textContent = env.lastNote;
+        $(`mini-${m}`).innerHTML = env.disk.map((cell, i) => {
+          if (!cell) return `<div class="mb" title="Free #${i}">${i}</div>`;
+          const f = env.files.find(x => x.id === cell.f);
+          const bg = cell.r === 'i' ? IDX_BG : fileColor(f.id);
+          const ink = cell.r === 'i' ? '#fff' : fileInk(f.id);
+          return `<div class="mb ${cell.r === 'i' ? 'ix' : ''}" style="background:${bg};color:${ink}" title="#${i} ${esc(f.name)}${cell.r === 'i' ? ' (IDX)' : ''}">${cell.r === 'i' ? 'I' : esc(f.name.slice(0, 3))}</div>`;
+        }).join('');
+      });
+
+      const c = stats.contiguous, l = stats.linked, x = stats.indexed;
+      $('labTableWrap').innerHTML = `<table>
+        <thead><tr><th>Metric (64-block disk)</th><th>Contiguous</th><th>Linked</th><th>Indexed</th></tr></thead>
+        <tbody>
+          <tr><td><b>Operations Succeeded / Failed</b></td><td>${c.ok} / <b style="color:${c.fail ? 'var(--bad)' : 'var(--ok)'}">${c.fail}</b></td><td>${l.ok} / <b style="color:${l.fail ? 'var(--bad)' : 'var(--ok)'}">${l.fail}</b></td><td>${x.ok} / <b style="color:${x.fail ? 'var(--bad)' : 'var(--ok)'}">${x.fail}</b></td></tr>
+          <tr><td><b>Blocks Used (Data + Index)</b></td><td class="mono">${c.used} (${c.dataBlocks}+${c.idxBlocks})</td><td class="mono">${l.used} (${l.dataBlocks}+${l.idxBlocks})</td><td class="mono">${x.used} (${x.dataBlocks}+${x.idxBlocks})</td></tr>
+          <tr><td><b>External Fragmentation</b></td><td class="mono">${c.extFragPct}% (max run ${c.maxRun})</td><td class="mono">${l.extFragPct}% (max run ${l.maxRun})</td><td class="mono">${x.extFragPct}% (max run ${x.maxRun})</td></tr>
+          <tr><td><b>Avg Random-Access Disk Reads</b></td><td class="mono">${c.avgReads.toFixed(2)}</td><td class="mono">${l.avgReads.toFixed(2)}</td><td class="mono">${x.avgReads.toFixed(2)}</td></tr>
+          <tr><td><b>Total Sequential Seek Distance</b></td><td class="mono">${c.seekDist}</td><td class="mono">${l.seekDist}</td><td class="mono">${x.seekDist}</td></tr>
+        </tbody></table>`;
+
+      const chartBlock = (title, vals, unit, col) => {
+        const mx = Math.max(1, ...vals.map(v => v[1]));
+        return `<div class="card" style="padding:12px"><h4 style="margin-bottom:6px">${title}</h4>` +
+          vals.map(([nm, v]) => `<div class="bar-row"><span>${nm}</span><div class="bar-track"><div class="bar-fill" style="width:${(v / mx * 100).toFixed(1)}%;background:${col}"></div></div><span class="mono small">${v}${unit}</span></div>`).join('') +
+          `</div>`;
+      };
+
+      $('labCharts').innerHTML =
+        chartBlock('Avg Random-Access Reads (lower = faster)', [['Contiguous', +c.avgReads.toFixed(2)], ['Linked', +l.avgReads.toFixed(2)], ['Indexed', +x.avgReads.toFixed(2)]], ' rd', 'var(--ac)') +
+        chartBlock('Total Seek Distance (lower = faster HDD)', [['Contiguous', c.seekDist], ['Linked', l.seekDist], ['Indexed', x.seekDist]], '', 'var(--ac2)') +
+        chartBlock('Blocks Consumed incl. Index Overhead', [['Contiguous', c.used], ['Linked', l.used], ['Indexed', x.used]], ' blk', 'var(--vio)');
+    }
+
+    /* =========================================================================
+       11. SAME-FILE NON-MUTATING PROBE, SCENARIOS, INODE CALC, QUIZ
+       ========================================================================= */
+    function cmpCurrentDisk() {
+      const s = Number($('cs').value);
+      if (!Number.isInteger(s) || s < 1 || s > state.N) {
+        return toast(`Size must be a whole number from 1 to ${state.N}.`, 'e');
+      }
+      const trials = [
+        ['Contiguous (First-Fit)', 'contiguous', { fitPolicy: 'first' }],
+        ['Contiguous (Best-Fit)', 'contiguous', { fitPolicy: 'best' }],
+        ['Contiguous (Worst-Fit)', 'contiguous', { fitPolicy: 'worst' }],
+        ['Linked (first-available)', 'linked', { placeMode: 'first' }],
+        ['Indexed (first-available)', 'indexed', { placeMode: 'first' }]
+      ];
+      $('cout').innerHTML = `<table><thead><tr><th>Method / Policy</th><th>Result</th><th>Blocks</th><th>Placement / Reason</th></tr></thead><tbody>` +
+        trials.map(([lbl, m, opts]) => {
+          const r = allocatePure(state.disk, m, s, opts);
+          if (r.err) return `<tr><td><b>${lbl}</b></td><td style="color:var(--bad)"><b>FAIL</b></td><td>—</td><td class="small">${esc(r.err)}</td></tr>`;
+          const total = r.blocks.length + (r.index != null ? 1 : 0);
+          const plc = r.index != null ? `IDX ${r.index} → [${r.blocks.join(', ')}]` : m === 'contiguous' ? `[${r.blocks[0]}..${r.blocks.at(-1)}]` : r.blocks.join(' → ');
+          return `<tr><td><b>${lbl}</b></td><td style="color:var(--ok)"><b>FITS</b></td><td class="mono">${total}</td><td class="mono small">${esc(plc)}</td></tr>`;
+        }).join('') + '</tbody></table>';
+    }
+
+    function scenario(kind) {
+      const m = $('method').value;
+      const o = $('scout');
+      go('sim');
+      if (kind === 'photo') {
+        const f = createProgrammatic(`photo${++state.rc}.jpg`, 3, m, { fitPolicy: $('fitPolicy').value, placeMode: $('placeMode').value });
+        o.textContent = f ? `Saved ${f.name} (${m}): reserved ${f.index != null ? `IDX ${f.index} + ` : ''}[${f.blocks.join(', ')}].` : 'Could not save photo — check notification.';
+      } else if (kind === 'video') {
+        const sz = Math.min(12, Math.floor(state.N / 4));
+        const f = createProgrammatic(`video${++state.rc}.mp4`, sz, m, { fitPolicy: $('fitPolicy').value, placeMode: $('placeMode').value });
+        o.textContent = f ? `Saved ${f.name} (${sz} blocks) across ${new Set(f.blocks.map(b => b >> 3)).size} disk row(s).` : 'Could not save large video (disk full or externally fragmented).';
+      } else if (kind === 'del') {
+        const f = state.files.at(-1);
+        if (!f) { o.textContent = 'Create a file first.'; return; }
+        deleteFile(f.id);
+        o.textContent = `Deleted ${f.name}: directory entry removed and blocks returned to free pool.`;
+      } else if (kind === 'frag') {
+        fragDemo();
+        o.textContent = 'Fragmented the disk into 4-block gaps. Contiguous fails for size 6, while Linked and Indexed succeed!';
+      } else if (kind === 'compact') {
+        compactDisk();
+        o.textContent = 'Compacted disk left-to-right to merge scattered holes into one contiguous free region.';
+      } else if (kind === 'open') {
+        const f = state.files.find(x => x.id === state.sel) || state.files.at(-1);
+        if (!f) { o.textContent = 'Create a file first.'; return; }
+        selectFile(f.id);
+        clearAnimTimers();
+        const seq = f.index != null ? [f.index, ...f.blocks] : f.blocks;
+        seq.forEach((b, k) => scheduleAnim(() => {
+          document.querySelectorAll('.b.rd').forEach(el => el.classList.remove('rd'));
+          $('b' + b)?.classList.add('rd');
+        }, k * 280));
+        o.textContent = `Opening ${f.name} (${f.method}): ${seq.length} block(s) visited [${seq.join(' → ')}].`;
+      }
+    }
+
+    function fmtBytes(bytes) {
+      if (bytes >= 1024 ** 4) return (bytes / 1024 ** 4).toFixed(2) + ' TB';
+      if (bytes >= 1024 ** 3) return (bytes / 1024 ** 3).toFixed(2) + ' GB';
+      if (bytes >= 1024 ** 2) return (bytes / 1024 ** 2).toFixed(2) + ' MB';
+      return (bytes / 1024).toFixed(0) + ' KB';
+    }
+
+    function calcInode() {
+      const B = Number($('inBlk').value);
+      const ptr = Number($('inPtr').value);
+      const P = Math.floor(B / ptr);
+      const dir = 12 * B;
+      const s1 = P * B;
+      const s2 = P * P * B;
+      const s3 = P * P * P * B;
+      $('inCalcP').textContent = `P = ${P.toLocaleString()} ptrs / block`;
+      $('inCalcDir').textContent = `Direct (12): ${fmtBytes(dir)}`;
+      $('inCalc1').textContent = `Single Ind.: ${fmtBytes(s1)}`;
+      $('inCalc2').textContent = `Double Ind.: ${fmtBytes(s2)}`;
+      $('inCalcTot').textContent = `Total: ~${fmtBytes(dir + s1 + s2 + s3)}`;
+    }
+
+    const QUIZ_DATA = [
+      { q: 'Which allocation method suffers from external fragmentation?', opts: ['Contiguous', 'Linked', 'Indexed', 'None of them'], a: 0, why: 'Contiguous requires one unbroken run of blocks, so free gaps left by deletions may be too small individually even when total free space suffices.' },
+      { q: 'How many disk reads are needed to directly access logical block #10 of a 15-block Linked file?', opts: ['1 read', '2 reads', '10 reads', '15 reads'], a: 2, why: 'Linked allocation has no random-access table inside the directory, so the OS must follow pointers sequentially through blocks 1 → 2 → … → 10.' },
+      { q: 'Under Indexed allocation (single flat index block), how many reads access any arbitrary block (index not cached)?', opts: ['1 read', '2 reads', 'O(n) reads', '0 reads'], a: 1, why: 'First read the file’s index block to look up entry [i], then read the target data block — 2 disk reads regardless of file length.' },
+      { q: 'What happens in classic Linked allocation if a single data block’s next-pointer is corrupted?', opts: ['Only that block is lost', 'All remaining blocks after it become unreachable', 'The whole disk formats itself', 'Nothing changes'], a: 1, why: 'Because each block only knows the address of its successor, breaking one link orphans the entire tail of the chain.' },
+      { q: 'Which real-world file system stores linked-allocation pointers in a centralized table instead of inside data blocks?', opts: ['FAT32', 'Contiguous ISO9660', 'ext4 extent tree', 'Swap partition'], a: 0, why: 'FAT32 keeps every cluster’s next pointer in the File Allocation Table, which can be cached in RAM for much faster traversal.' },
+      { q: 'Which OS operation fixes external fragmentation for Contiguous allocation?', opts: ['Increasing block size', 'Deleting metadata', 'Disk compaction / defragmentation', 'Adding more pointers'], a: 2, why: 'Compaction slides allocated blocks together so all scattered free holes merge into one large contiguous region.' }
+    ];
+
+    let quizState = {};
+    function renderQuiz() {
+      quizState = {};
+      $('quizScore').textContent = `Score: 0 / ${QUIZ_DATA.length}`;
+      $('quizWrap').innerHTML = QUIZ_DATA.map((it, qi) => `
+        <div class="q-card" id="qc${qi}">
+          <div><b>Q${qi + 1}.</b> ${esc(it.q)}</div>
+          <div class="q-opts">${it.opts.map((op, oi) => `<button class="q-opt" id="qo${qi}_${oi}" onclick="answerQuiz(${qi},${oi})">${esc(op)}</button>`).join('')}</div>
+          <div class="tiny muted" id="qf${qi}" style="margin-top:6px"></div>
+        </div>
+      `).join('');
+    }
+    function answerQuiz(qi, oi) {
+      if (quizState[qi] != null) return;
+      quizState[qi] = oi;
+      const it = QUIZ_DATA[qi];
+      it.opts.forEach((_, idx) => {
+        const b = $(`qo${qi}_${idx}`);
+        b.disabled = true;
+        if (idx === it.a) b.classList.add('correct');
+        else if (idx === oi) b.classList.add('wrong');
+      });
+      $(`qf${qi}`).innerHTML = oi === it.a
+        ? `<b style="color:var(--ok)">Correct!</b> ${esc(it.why)}`
+        : `<b style="color:var(--bad)">Not quite.</b> ${esc(it.why)}`;
+      const score = Object.entries(quizState).filter(([k, v]) => QUIZ_DATA[k].a === v).length;
+      $('quizScore').textContent = `Score: ${score} / ${QUIZ_DATA.length}`;
+    }
+
+    /* =========================================================================
+       12. EXPORT / IMPORT JSON, THEME, TOUR, INIT
+       ========================================================================= */
+    function exportState() {
+      const payload = JSON.stringify({
+        app: 'FileAllocationSimulator',
+        version: 2,
+        N: state.N,
+        blockSizeKB: state.blockSizeKB,
+        disk: state.disk,
+        files: state.files,
+        fid: state.fid
+      }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `disk-state-${state.N}blk.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Exported disk state JSON', 's');
+    }
+
+    function importState(ev) {
+      const file = ev.target.files?.[0];
+      ev.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (!Array.isArray(data.disk) || !Array.isArray(data.files) || ![32, 64, 128].includes(data.N) || data.disk.length !== data.N) {
+            throw new Error('Invalid simulator JSON schema.');
+          }
+          stepCancel(true);
+          clearAnimTimers();
+          pushUndo();
+          state.N = data.N;
+          state.blockSizeKB = [1, 2, 4, 8].includes(data.blockSizeKB) ? data.blockSizeKB : 4;
+          state.disk = data.disk;
+          state.files = data.files;
+          state.fid = data.fid || Math.max(0, ...state.files.map(f => f.id || 0));
+          state.sel = state.files[0]?.id ?? null;
+          state.inspected = null;
+          state.newIds = new Set();
+          $('diskSizeSel').value = String(state.N);
+          $('blkSizeSel').value = String(state.blockSizeKB);
+          updateSizePreview();
+          logMsg(`Imported JSON state: ${state.files.length} file(s) on ${state.N}-block disk.`, 'ok');
+          render();
+          toast('Disk state imported!', 's');
+        } catch (err) {
+          toast('Import failed: ' + err.message, 'e');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function pick(m) {
+      $('method').value = m;
+      onMethodChange();
+      go('sim');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      $('themeBtn').textContent = next === 'light' ? '🌙' : '☀️';
+      try { localStorage.setItem('fa-theme', next); } catch (e) { }
+      requestAnimationFrame(drawArrows);
+    }
+
+    // Guided tour — launched only on user click (never interrupts live demos)
+    const TOUR_STEPS = [
+      [null, 'Welcome', 'A quick 7-step tour of the upgraded File Allocation Methods Simulator. Press Next or Esc anytime.'],
+      ['#diskcard', 'Live Disk Grid & Inspector', 'Each tile is a fixed-size disk block. Click any block — free or used — to inspect its KB range, owner, pointer, and free-hole size.'],
+      ['#ctl', 'Policies & True Step-by-Step', 'Choose Contiguous (First/Best/Worst-Fit), Linked, or Indexed. Step-by-Step scans holes live with Play/Pause before committing!'],
+      ['#algoCard', 'Synchronized Pseudocode', 'Watch the exact line of algorithm pseudocode highlight as each step executes, or switch to the Method Guide tab.'],
+      ['#dir', 'Read, Grow & Corrupt', 'Measure exact disk reads and seek distance, test growing a file in-place, or simulate a broken pointer on a Linked chain.'],
+      ['#lab', '3-Way Comparison Lab', 'Run the exact same workload on Contiguous, Linked, and Indexed disks simultaneously with live bar charts and metrics.'],
+      ['#quiz', 'Viva Readiness Quiz', 'Test yourself with 6 quick concept questions before your live demonstration!']
+    ];
+    let tourIdx = 0, tourEl = null;
+    function tour(i) { tourIdx = i; $('tut').style.display = 'block'; showTour(); }
+    function showTour() {
+      const [sel, title, text] = TOUR_STEPS[tourIdx];
+      if (tourEl) tourEl.classList.remove('hl-tour');
+      tourEl = sel ? document.querySelector(sel) : null;
+      if (tourEl) { tourEl.classList.add('hl-tour'); tourEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('tt').textContent = `${title} (${tourIdx + 1}/${TOUR_STEPS.length})`;
+      $('tx').textContent = text;
+      $('td').innerHTML = TOUR_STEPS.map((_, i) => `<i class="${i === tourIdx ? 'on' : ''}"></i>`).join('');
+      $('tnx').textContent = tourIdx === TOUR_STEPS.length - 1 ? 'Finish' : 'Next →';
+    }
+    function tstep(d) { tourIdx += d; if (tourIdx < 0) tourIdx = 0; if (tourIdx >= TOUR_STEPS.length) return tend(); showTour(); }
+    function tend() { $('tut').style.display = 'none'; if (tourEl) { tourEl.classList.remove('hl-tour'); tourEl = null; } }
+
+    // Wire events & ResizeObserver
+    $('tn').onchange = $('tp').onchange = $('th').onchange = render;
+    $('fn').addEventListener('keydown', e => { if (e.key === 'Enter') createFromForm(); });
+    document.addEventListener('keydown', e => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if (e.key === 'Escape' && $('tut').style.display === 'block') tend();
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+      else if (state.step) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepMove(1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); stepMove(-1); }
+        else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+      }
+    });
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => requestAnimationFrame(drawArrows)).observe($('gw'));
+    } else {
+      window.addEventListener('resize', drawArrows);
+    }
+
+    // Boot
+    try {
+      const savedTheme = localStorage.getItem('fa-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        $('themeBtn').textContent = savedTheme === 'light' ? '🌙' : '☀️';
+      }
+    } catch (e) { }
+
+    resetDisk(true);
+    logMsg('Simulator ready: 64 blocks × 4 KB = 256 KB. Load a preset or create a file!', 'info');
+    onMethodChange();
+    updateSizePreview();
+    loadLabPreset();
+    calcInode();
+    renderQuiz();
+  </script>
 </body>
-</html>
 
+</html>
